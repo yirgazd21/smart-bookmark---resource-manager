@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: smartbookmark_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - smartbookmark_net
+
+networks:
+  smartbookmark_net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    driver: local
