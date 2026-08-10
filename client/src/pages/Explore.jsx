@@ -20,6 +20,7 @@ const Explore = () => {
   const [selectedPricing, setSelectedPricing] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
+  const [sortBy, setSortBy] = useState('popular');
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
 
@@ -54,14 +55,14 @@ const Explore = () => {
   const fetchResources = async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page,
-        limit: 12,
-        category: selectedCategory,
-        subcategory: selectedSubcategory,
-        pricing: selectedPricing,
-        search: debouncedSearch
-      });
+      const params = new URLSearchParams();
+      params.append('page', page);
+      params.append('limit', 12);
+      params.append('sortBy', sortBy);
+      if (selectedCategory) params.append('category', selectedCategory);
+      if (selectedSubcategory) params.append('subcategory', selectedSubcategory);
+      if (selectedPricing) params.append('pricing', selectedPricing);
+      if (debouncedSearch) params.append('search', debouncedSearch);
       
       const res = await api.get(`/api/resources?${params.toString()}`);
       if (res.ok) {
@@ -82,7 +83,7 @@ const Explore = () => {
 
   useEffect(() => {
     fetchResources();
-  }, [page, selectedCategory, selectedSubcategory, selectedPricing, debouncedSearch]);
+  }, [page, selectedCategory, selectedSubcategory, selectedPricing, debouncedSearch, sortBy]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -174,6 +175,91 @@ const Explore = () => {
                 {cat.name}
               </button>
             ))}
+          </div>
+
+          {/* Secondary Filters & Sorting Controls */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid hsl(var(--border) / 0.5)', paddingTop: '1rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              {/* Subcategories (only if category is selected and has subcategories) */}
+              {selectedCategory && (
+                (() => {
+                  const currentCatObj = categories.find(c => c.slug === selectedCategory);
+                  if (currentCatObj && currentCatObj.subcategories && currentCatObj.subcategories.length > 0) {
+                    return (
+                      <select
+                        value={selectedSubcategory}
+                        onChange={(e) => { setSelectedSubcategory(e.target.value); setPage(1); }}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          borderRadius: 'var(--radius)',
+                          border: '1px solid hsl(var(--border))',
+                          backgroundColor: 'hsl(var(--card))',
+                          color: 'hsl(var(--foreground))',
+                          fontSize: '0.8125rem',
+                          fontWeight: 500,
+                          outline: 'none',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <option value="">All Subcategories</option>
+                        {currentCatObj.subcategories.map((sub) => (
+                          <option key={sub} value={sub}>
+                            {sub.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  }
+                  return null;
+                })()
+              )}
+
+              {/* Pricing Filter */}
+              <select
+                value={selectedPricing}
+                onChange={(e) => { setSelectedPricing(e.target.value); setPage(1); }}
+                style={{
+                  padding: '0.5rem 1rem',
+                  borderRadius: 'var(--radius)',
+                  border: '1px solid hsl(var(--border))',
+                  backgroundColor: 'hsl(var(--card))',
+                  color: 'hsl(var(--foreground))',
+                  fontSize: '0.8125rem',
+                  fontWeight: 500,
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="">All Pricing</option>
+                <option value="free">Free</option>
+                <option value="freemium">Freemium</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+
+            {/* Sort Control */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: 'auto' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Sort By:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
+                style={{
+                  padding: '0.5rem 1rem',
+                  borderRadius: 'var(--radius)',
+                  border: '1px solid hsl(var(--border))',
+                  backgroundColor: 'hsl(var(--card))',
+                  color: 'hsl(var(--foreground))',
+                  fontSize: '0.8125rem',
+                  fontWeight: 500,
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="popular">Popularity</option>
+                <option value="newest">Newly Added</option>
+                <option value="alphabetical">Alphabetical</option>
+              </select>
+            </div>
           </div>
         </div>
 

@@ -103,20 +103,64 @@ const getResources = async (req, res, next) => {
       sortOptions = { saveCount: -1 };
     }
 
-    const total = await PlatformResource.countDocuments(query);
-    const resources = await PlatformResource.find(query)
-      .populate('category', 'name slug icon')
-      .populate('tags', 'name slug')
-      .sort(sortOptions)
-      .skip(skip)
-      .limit(Number(limit));
+    // If no category is requested, we fetch all resources and interleave them to ensure a mixed display of all categories.
+    // If a category is requested, we run normal DB-level pagination.
+    let finalResources = [];
+    let totalCount = 0;
+
+    if (!category) {
+      // 1. Fetch all matching resources in sorted order
+      const allResources = await PlatformResource.find(query)
+        .populate('category', 'name slug icon')
+        .populate('tags', 'name slug')
+        .sort(sortOptions);
+
+      // 2. Group by category slug or ID
+      const groups = {};
+      allResources.forEach((res) => {
+        const catKey = res.category?.slug || 'other';
+        if (!groups[catKey]) {
+          groups[catKey] = [];
+        }
+        groups[catKey].push(res);
+      });
+
+      // 3. Interleave resources round-robin
+      const interleaved = [];
+      const catKeys = Object.keys(groups);
+      let hasMore = true;
+      let index = 0;
+
+      while (hasMore) {
+        hasMore = false;
+        catKeys.forEach((key) => {
+          if (groups[key] && groups[key].length > index) {
+            interleaved.push(groups[key][index]);
+            hasMore = true;
+          }
+        });
+        index++;
+      }
+
+      totalCount = interleaved.length;
+      finalResources = interleaved.slice(skip, skip + Number(limit));
+    } else {
+      // Normal database-level paginated query for single category filtering
+      totalCount = await PlatformResource.countDocuments(query);
+      finalResources = await PlatformResource.find(query)
+        .populate('category', 'name slug icon')
+        .populate('tags', 'name slug')
+        .sort(sortOptions)
+        .skip(skip)
+        .limit(Number(limit));
+    }
 
     res.status(200).json({
       success: true,
-      count: total,
+      count: totalCount,
       page: Number(page),
-      totalPages: Math.ceil(total / Number(limit)),
-      data: resources
+      totalPages: Math.ceil(totalCount / Number(limit)),
+      data: finalResources
     });
   } catch (error) {
     next(error);
