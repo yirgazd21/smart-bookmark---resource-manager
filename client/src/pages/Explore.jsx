@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import LogoAvatar from '../components/common/LogoAvatar';
+import useDebounce from '../hooks/useDebounce';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -18,6 +19,7 @@ const Explore = () => {
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [selectedPricing, setSelectedPricing] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchQuery, 300);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
 
@@ -58,7 +60,7 @@ const Explore = () => {
         category: selectedCategory,
         subcategory: selectedSubcategory,
         pricing: selectedPricing,
-        search: searchQuery
+        search: debouncedSearch
       });
       
       const res = await api.get(`/api/resources?${params.toString()}`);
@@ -80,7 +82,7 @@ const Explore = () => {
 
   useEffect(() => {
     fetchResources();
-  }, [page, selectedCategory, selectedSubcategory, selectedPricing]);
+  }, [page, selectedCategory, selectedSubcategory, selectedPricing, debouncedSearch]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

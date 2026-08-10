@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import LogoAvatar from '../components/common/LogoAvatar';
+import useDebounce from '../hooks/useDebounce';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -30,6 +31,7 @@ const Bookmarks = () => {
 
   // Filter & Search states
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [selectedPricing, setSelectedPricing] = useState('');
@@ -94,7 +96,7 @@ const Bookmarks = () => {
         page,
         limit: 12,
         sortBy,
-        search
+        search: debouncedSearch
       });
 
       if (selectedCategory) params.append('category', selectedCategory);
@@ -123,7 +125,7 @@ const Bookmarks = () => {
 
   useEffect(() => {
     fetchBookmarks();
-  }, [page, selectedCategory, selectedSubcategory, selectedPricing, selectedTag, favoriteFilter, readFilter, sortBy]);
+  }, [page, selectedCategory, selectedSubcategory, selectedPricing, selectedTag, favoriteFilter, readFilter, sortBy, debouncedSearch]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
