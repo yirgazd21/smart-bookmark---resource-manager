@@ -3,6 +3,7 @@ const Collection = require('../models/Collection');
 const PlatformResource = require('../models/PlatformResource');
 const Category = require('../models/Category');
 const ActivityLog = require('../models/ActivityLog');
+const User = require('../models/User');
 
 // @desc    Get user dashboard aggregated stats
 // @route   GET /api/dashboard/stats
@@ -42,15 +43,55 @@ const getDashboardStats = async (req, res, next) => {
       .sort({ saveCount: -1 })
       .limit(5);
 
-    // 6. Suggested resources (not bookmarked by this user)
+    // 6. Suggested resources (personal recommendations based on preferences & high visit counts)
     const userBookmarkedUrls = await Bookmark.find({ userId }).distinct('url');
-    const suggestedResources = await PlatformResource.find({
-      published: true,
-      status: 'ACTIVE',
-      url: { $nin: userBookmarkedUrls }
-    })
-      .populate('category', 'name slug icon')
-      .limit(5);
+    
+    // Fetch user preferences
+    const userObj = await User.findById(userId);
+    const userPreferences = userObj?.preferences || [];
+
+    // Fetch user's frequently visited bookmark categories
+    const frequentlyVisitedCategories = await Bookmark.find({ userId, visitCount: { $gt: 0 } })
+      .sort({ visitCount: -1 })
+      .limit(10)
+      .distinct('category');
+
+    // Combine category lists uniquely
+    const combinedCategoryIds = [...new Set([
+      ...userPreferences.map(id => id.toString()),
+      ...frequentlyVisitedCategories.map(id => id.toString())
+    ])];
+
+    let suggestedResources = [];
+
+    // Query platform resources matching combined preferences
+    if (combinedCategoryIds.length > 0) {
+      suggestedResources = await PlatformResource.find({
+        published: true,
+        status: 'ACTIVE',
+        category: { $in: combinedCategoryIds },
+        url: { $nin: userBookmarkedUrls }
+      })
+        .populate('category', 'name slug icon')
+        .sort({ saveCount: -1 })
+        .limit(5);
+    }
+
+    // Fallback: fill up to 5 recommendations with globally popular resources if needed
+    if (suggestedResources.length < 5) {
+      const remainingCount = 5 - suggestedResources.length;
+      const alreadySuggestedUrls = suggestedResources.map(r => r.url);
+      const extraResources = await PlatformResource.find({
+        published: true,
+        status: 'ACTIVE',
+        url: { $nin: [...userBookmarkedUrls, ...alreadySuggestedUrls] }
+      })
+        .populate('category', 'name slug icon')
+        .sort({ saveCount: -1 })
+        .limit(remainingCount);
+
+      suggestedResources = [...suggestedResources, ...extraResources];
+    }
 
     // 7. Categories overview (count of user bookmarks in each category)
     const categoryCounts = await Bookmark.aggregate([

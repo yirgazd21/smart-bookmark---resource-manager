@@ -16,7 +16,7 @@ const getCookieOptions = () => {
 // @access  Public
 const register = async (req, res, next) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, preferences } = req.body;
 
     // Check if user already exists (by email or username)
     const emailExists = await User.findOne({ email });
@@ -39,7 +39,8 @@ const register = async (req, res, next) => {
     const user = await User.create({
       username,
       email,
-      password
+      password,
+      preferences: preferences || []
     });
 
     // Generate tokens

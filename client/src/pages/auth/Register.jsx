@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
+import { api } from '../../services/api';
 import Button from '../../components/common/Button';
 
 const Register = () => {
@@ -12,14 +13,41 @@ const Register = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState({});
+  
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const fetchCategories = async () => {
+    try {
+      const res = await api.get('/api/categories');
+      if (res.ok) {
+        const json = await res.json();
+        // Remove "other" to keep interests list clean and structured
+        setCategories(json.data.filter((c) => c.slug !== 'other'));
+      }
+    } catch (e) {
+      console.error('Failed to load categories:', e);
+    }
+  };
 
   useEffect(() => {
     if (user) {
       navigate('/dashboard');
     }
   }, [user, navigate]);
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const handleToggleCategory = (id) => {
+    setSelectedCategoryIds((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,8 +68,10 @@ const Register = () => {
 
     setLoading(true);
     setError('');
+    
     try {
-      await register(username, email, password);
+      const preferenceIds = Object.keys(selectedCategoryIds).filter((id) => selectedCategoryIds[id]);
+      await register(username, email, password, preferenceIds);
       addNotification('Registration successful! Welcome.', 'success');
       navigate('/dashboard');
     } catch (err) {
@@ -63,7 +93,7 @@ const Register = () => {
 
   const cardStyle = {
     width: '100%',
-    maxWidth: '400px',
+    maxWidth: '420px',
     padding: '2.5rem 2rem',
     borderRadius: 'var(--radius)',
     backgroundColor: 'hsl(var(--card))',
@@ -122,6 +152,7 @@ const Register = () => {
               placeholder="e.g. johndoe"
               onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
               onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
+              required
             />
           </div>
 
@@ -136,6 +167,7 @@ const Register = () => {
               placeholder="e.g. john@example.com"
               onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
               onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
+              required
             />
           </div>
 
@@ -150,10 +182,51 @@ const Register = () => {
               placeholder="••••••••"
               onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
               onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
+              required
             />
           </div>
 
-          <Button type="submit" isLoading={loading} style={{ width: '100%', marginTop: '0.5rem' }}>
+          {/* Interests Checklist Section */}
+          {categories.length > 0 && (
+            <div style={formGroupStyle}>
+              <label style={labelStyle}>Select your Topics of Interest</label>
+              <div style={{
+                maxHeight: '130px',
+                overflowY: 'auto',
+                border: '1px solid hsl(var(--border))',
+                borderRadius: 'var(--radius)',
+                padding: '0.625rem',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '0.5rem',
+                marginTop: '0.125rem'
+              }}>
+                {categories.map((c) => (
+                  <label
+                    key={c._id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={!!selectedCategoryIds[c._id]}
+                      onChange={() => handleToggleCategory(c._id)}
+                      style={{ cursor: 'pointer' }}
+                    />
+                    <span>{c.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Button type="submit" isLoading={loading} style={{ width: '100%', marginTop: '0.75rem' }}>
             Sign Up
           </Button>
         </form>

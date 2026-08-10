@@ -72,10 +72,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (username, email, password) => {
+  const register = async (username, email, password, preferences) => {
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/register', { username, email, password });
+      const res = await api.post('/api/auth/register', { username, email, password, preferences });
       const data = await res.json();
 
       if (!res.ok) {

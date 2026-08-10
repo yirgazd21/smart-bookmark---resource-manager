@@ -34,7 +34,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['USER', 'ADMIN'],
       default: 'USER'
-    }
+    },
+    preferences: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Category'
+      }
+    ]
   },
   {
     timestamps: true
