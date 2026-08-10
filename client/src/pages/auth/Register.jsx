@@ -38,12 +38,16 @@ const Register = () => {
     setLoading(true);
     setError('');
     try {
-      await loginWithGoogle(response.credential);
+      const data = await loginWithGoogle(response.credential);
       addNotification('Registration completed with Google!', 'success');
-      navigate('/dashboard');
+      if (data && data.user && data.user.role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err.message || 'Google Sign-up failed. Please try again.');
-      addNotification('Google Sign-up failed', 'error');
+      addNotification('Google Sign-in failed', 'error');
     } finally {
       setLoading(false);
     }
@@ -51,7 +55,11 @@ const Register = () => {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      if (user.role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     }
   }, [user, navigate]);
 

@@ -20,9 +20,13 @@ const Login = () => {
     setLoading(true);
     setError('');
     try {
-      await loginWithGoogle(response.credential);
+      const data = await loginWithGoogle(response.credential);
       addNotification('Logged in with Google successfully!', 'success');
-      navigate('/dashboard');
+      if (data && data.user && data.user.role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err.message || 'Google Sign-in failed. Please try again.');
       addNotification('Google Sign-in failed', 'error');
@@ -33,7 +37,11 @@ const Login = () => {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      if (user.role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     }
   }, [user, navigate]);
 
@@ -75,9 +83,13 @@ const Login = () => {
     setLoading(true);
     setError('');
     try {
-      await login(email, password);
+      const data = await login(email, password);
       addNotification('Logged in successfully!', 'success');
-      navigate('/dashboard');
+      if (data && data.user && data.user.role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
       addNotification('Login failed', 'error');
