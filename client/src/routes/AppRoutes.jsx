@@ -15,6 +15,7 @@ import ImportBookmarks from '../pages/ImportBookmarks';
 import ExportBookmarks from '../pages/ExportBookmarks';
 import Settings from '../pages/Settings';
 import AdminDashboard from '../pages/admin/AdminDashboard';
+import LinkHealth from '../pages/LinkHealth';
 import SharedCollection from '../pages/SharedCollection';
 
 const AppRoutes = () => {
@@ -36,6 +37,7 @@ const AppRoutes = () => {
         <Route path="/import" element={<ImportBookmarks />} />
         <Route path="/export" element={<ExportBookmarks />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/health" element={<LinkHealth />} />
       </Route>
 
       {/* Admin Protected Pages */}

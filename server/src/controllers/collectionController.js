@@ -2,7 +2,7 @@ const Collection = require('../models/Collection');
 const Bookmark = require('../models/Bookmark');
 const User = require('../models/User');
 
-// Helper to generate slug
+// Helper to generate clean slugs
 const slugify = (text) => {
   return text
     .toString()
@@ -13,12 +13,20 @@ const slugify = (text) => {
     .replace(/--+/g, '-'); // Replace multiple - with single -
 };
 
-// @desc    Get all user collections
+// @desc    Get all user collections (owned by the user or where they are a collaborator)
 // @route   GET /api/collections
 // @access  Private
 const getCollections = async (req, res, next) => {
   try {
-    const collections = await Collection.find({ userId: req.user._id })
+    const userId = req.user._id;
+    const collections = await Collection.find({
+      $or: [
+        { userId: userId },
+        { collaborators: userId }
+      ]
+    })
+      .populate('userId', 'username email')
+      .populate('collaborators', 'username email')
       .populate({
         path: 'bookmarks',
         populate: [
@@ -45,14 +53,20 @@ const getCollectionById = async (req, res, next) => {
   try {
     const collection = await Collection.findOne({
       _id: req.params.id,
-      userId: req.user._id
-    }).populate({
-      path: 'bookmarks',
-      populate: [
-        { path: 'category', select: 'name slug icon' },
-        { path: 'tags', select: 'name slug' }
+      $or: [
+        { userId: req.user._id },
+        { collaborators: req.user._id }
       ]
-    });
+    })
+      .populate('userId', 'username email')
+      .populate('collaborators', 'username email')
+      .populate({
+        path: 'bookmarks',
+        populate: [
+          { path: 'category', select: 'name slug icon' },
+          { path: 'tags', select: 'name slug' }
+        ]
+      });
 
     if (!collection) {
       const error = new Error('Collection not found or access denied');
@@ -86,7 +100,7 @@ const createCollection = async (req, res, next) => {
 
     let slug = slugify(name);
     
-    // Check if slug is unique for this user, if not append number
+    // Check if slug is unique for this user, if not append counter
     let slugExists = await Collection.findOne({ userId: req.user._id, slug });
     let counter = 1;
     while (slugExists) {
@@ -95,7 +109,7 @@ const createCollection = async (req, res, next) => {
       counter++;
     }
 
-    // Verify all bookmarked IDs belong to this user if provided
+    // Verify all bookmark IDs belong to this user if provided
     let verifiedBookmarkIds = [];
     if (bookmarks && Array.isArray(bookmarks)) {
       const userBookmarks = await Bookmark.find({
@@ -111,7 +125,8 @@ const createCollection = async (req, res, next) => {
       slug,
       description: description || '',
       isPublic: isPublic === true,
-      bookmarks: verifiedBookmarkIds
+      bookmarks: verifiedBookmarkIds,
+      collaborators: []
     });
 
     res.status(201).json({
@@ -124,7 +139,7 @@ const createCollection = async (req, res, next) => {
   }
 };
 
-// @desc    Update a collection
+// @desc    Update a collection (Owner or Collaborator can modify)
 // @route   PATCH /api/collections/:id
 // @access  Private
 const updateCollection = async (req, res, next) => {
@@ -133,7 +148,10 @@ const updateCollection = async (req, res, next) => {
 
     const collection = await Collection.findOne({
       _id: req.params.id,
-      userId: req.user._id
+      $or: [
+        { userId: req.user._id },
+        { collaborators: req.user._id }
+      ]
     });
 
     if (!collection) {
@@ -145,10 +163,10 @@ const updateCollection = async (req, res, next) => {
 
     if (name) {
       collection.name = name;
-      // Re-generate slug if name changed
+      // Re-generate slug if name changed (relative to the collection creator's namespace)
       let slug = slugify(name);
       let slugExists = await Collection.findOne({
-        userId: req.user._id,
+        userId: collection.userId,
         slug,
         _id: { $ne: collection._id }
       });
@@ -156,7 +174,7 @@ const updateCollection = async (req, res, next) => {
       while (slugExists) {
         slug = `${slugify(name)}-${counter}`;
         slugExists = await Collection.findOne({
-          userId: req.user._id,
+          userId: collection.userId,
           slug,
           _id: { $ne: collection._id }
         });
@@ -168,7 +186,7 @@ const updateCollection = async (req, res, next) => {
     if (description !== undefined) collection.description = description;
     if (isPublic !== undefined) collection.isPublic = isPublic;
 
-    // Sync bookmarks if provided
+    // Sync bookmarks if provided (adds current user's bookmarks)
     if (bookmarks && Array.isArray(bookmarks)) {
       const userBookmarks = await Bookmark.find({
         _id: { $in: bookmarks },
@@ -189,7 +207,7 @@ const updateCollection = async (req, res, next) => {
   }
 };
 
-// @desc    Delete a collection
+// @desc    Delete a collection (Owner ONLY)
 // @route   DELETE /api/collections/:id
 // @access  Private
 const deleteCollection = async (req, res, next) => {
@@ -217,7 +235,7 @@ const deleteCollection = async (req, res, next) => {
   }
 };
 
-// @desc    Add bookmarks to collection
+// @desc    Add bookmark to collection
 // @route   POST /api/collections/:id/bookmarks
 // @access  Private
 const addBookmark = async (req, res, next) => {
@@ -226,7 +244,10 @@ const addBookmark = async (req, res, next) => {
 
     const collection = await Collection.findOne({
       _id: req.params.id,
-      userId: req.user._id
+      $or: [
+        { userId: req.user._id },
+        { collaborators: req.user._id }
+      ]
     });
 
     if (!collection) {
@@ -236,7 +257,7 @@ const addBookmark = async (req, res, next) => {
       return next(error);
     }
 
-    // Verify bookmark exists and belongs to user
+    // Verify bookmark exists and belongs to the user performing the action
     const bookmark = await Bookmark.findOne({
       _id: bookmarkId,
       userId: req.user._id
@@ -274,7 +295,10 @@ const removeBookmark = async (req, res, next) => {
 
     const collection = await Collection.findOne({
       _id: id,
-      userId: req.user._id
+      $or: [
+        { userId: req.user._id },
+        { collaborators: req.user._id }
+      ]
     });
 
     if (!collection) {
@@ -294,6 +318,137 @@ const removeBookmark = async (req, res, next) => {
       success: true,
       message: 'Bookmark removed from collection successfully',
       data: collection
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Add collaborator to collection (Owner ONLY)
+// @route   POST /api/collections/:id/collaborators
+// @access  Private
+const addCollaborator = async (req, res, next) => {
+  try {
+    const { emailOrUsername } = req.body;
+    if (!emailOrUsername) {
+      const error = new Error('Please provide email or username');
+      error.statusCode = 400;
+      error.code = 'EMAIL_OR_USERNAME_REQUIRED';
+      return next(error);
+    }
+
+    // Find the collection, verify owner
+    const collection = await Collection.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!collection) {
+      const error = new Error('Collection not found or access denied');
+      error.statusCode = 404;
+      error.code = 'COLLECTION_NOT_FOUND';
+      return next(error);
+    }
+
+    // Find the target user to invite
+    const targetUser = await User.findOne({
+      $or: [
+        { email: emailOrUsername.toLowerCase().trim() },
+        { username: emailOrUsername.trim() }
+      ]
+    });
+
+    if (!targetUser) {
+      const error = new Error('User not found');
+      error.statusCode = 404;
+      error.code = 'USER_NOT_FOUND';
+      return next(error);
+    }
+
+    // Check if user is already owner
+    if (targetUser._id.toString() === collection.userId.toString()) {
+      const error = new Error('You cannot add yourself as a collaborator');
+      error.statusCode = 400;
+      error.code = 'CANNOT_ADD_SELF';
+      return next(error);
+    }
+
+    // Check if already collaborator
+    if (collection.collaborators.includes(targetUser._id)) {
+      const error = new Error('User is already a collaborator');
+      error.statusCode = 400;
+      error.code = 'ALREADY_COLLABORATOR';
+      return next(error);
+    }
+
+    // Add collaborator
+    collection.collaborators.push(targetUser._id);
+    await collection.save();
+
+    // Return populated details
+    const updated = await Collection.findById(collection._id)
+      .populate('userId', 'username email')
+      .populate('collaborators', 'username email')
+      .populate({
+        path: 'bookmarks',
+        populate: [
+          { path: 'category', select: 'name slug icon' },
+          { path: 'tags', select: 'name slug' }
+        ]
+      });
+
+    res.status(200).json({
+      success: true,
+      message: 'Collaborator added successfully',
+      data: updated
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Remove collaborator from collection (Owner ONLY)
+// @route   DELETE /api/collections/:id/collaborators/:userId
+// @access  Private
+const removeCollaborator = async (req, res, next) => {
+  try {
+    const { id, userId } = req.params;
+
+    // Find collection, verify owner
+    const collection = await Collection.findOne({
+      _id: id,
+      userId: req.user._id
+    });
+
+    if (!collection) {
+      const error = new Error('Collection not found or access denied');
+      error.statusCode = 404;
+      error.code = 'COLLECTION_NOT_FOUND';
+      return next(error);
+    }
+
+    // Pull collaborator
+    collection.collaborators = collection.collaborators.filter(
+      (cId) => cId.toString() !== userId
+    );
+    await collection.save();
+
+    // Return populated details
+    const updated = await Collection.findById(collection._id)
+      .populate('userId', 'username email')
+      .populate('collaborators', 'username email')
+      .populate({
+        path: 'bookmarks',
+        populate: [
+          { path: 'category', select: 'name slug icon' },
+          { path: 'tags', select: 'name slug' }
+        ]
+      });
+
+    res.status(200).json({
+      success: true,
+      message: 'Collaborator removed successfully',
+      data: updated
     });
   } catch (error) {
     next(error);
@@ -355,5 +510,7 @@ module.exports = {
   deleteCollection,
   addBookmark,
   removeBookmark,
+  addCollaborator,
+  removeCollaborator,
   getSharedCollection
 };

@@ -32,7 +32,13 @@ const collectionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
       index: true
-    }
+    },
+    collaborators: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    ]
   },
   {
     timestamps: true

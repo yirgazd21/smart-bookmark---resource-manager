@@ -19,6 +19,10 @@ const platformResourceSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    summary: {
+      type: String,
+      default: ''
+    },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',

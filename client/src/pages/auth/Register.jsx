@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { api } from '../../services/api';
 import Button from '../../components/common/Button';
+import { Eye, EyeOff } from 'lucide-react';
 
 const Register = () => {
   const { register, user } = useAuth();
@@ -13,6 +14,7 @@ const Register = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState({});
   
@@ -173,17 +175,38 @@ const Register = () => {
 
           <div style={formGroupStyle}>
             <label htmlFor="password" style={labelStyle}>Password</label>
-            <input
-              id="password"
-              type="password"
-              style={inputStyle}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-              onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
-              required
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                style={{ ...inputStyle, paddingRight: '2.5rem' }}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
+                onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'hsl(var(--muted-foreground))',
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '0.25rem'
+                }}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           {/* Interests Checklist Section */}

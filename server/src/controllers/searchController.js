@@ -131,6 +131,39 @@ const searchBookmarks = async (req, res, next) => {
   }
 };
 
+// @desc    Chat with AI about bookmarks library
+// @route   POST /api/search/ai-chat
+// @access  Private
+const aiChatBookmarks = async (req, res, next) => {
+  try {
+    const { prompt } = req.body;
+    if (!prompt) {
+      const error = new Error('Please provide a prompt message');
+      error.statusCode = 400;
+      error.code = 'PROMPT_REQUIRED';
+      return next(error);
+    }
+
+    const userId = req.user._id;
+
+    // Fetch all user bookmarks populated with category and tags
+    const bookmarks = await Bookmark.find({ userId })
+      .populate('category', 'name slug')
+      .populate('tags', 'name slug');
+
+    const { chatWithBookmarks } = require('../services/aiService');
+    const response = await chatWithBookmarks(prompt, bookmarks);
+
+    res.status(200).json({
+      success: true,
+      data: response
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
-  searchBookmarks
+  searchBookmarks,
+  aiChatBookmarks
 };

@@ -416,7 +416,13 @@ const Bookmarks = () => {
                     {b.url}
                   </p>
 
-                  <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.4em', marginBottom: '0.5rem' }}>
+                  {b.summary && (
+                    <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--primary))', fontWeight: 500, fontStyle: 'italic', marginBottom: '0.5rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      ✨ AI Summary: {b.summary}
+                    </p>
+                  )}
+
+                  <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.4em', marginBottom: '0.5rem' }}>
                     {b.description || 'No description added.'}
                   </p>
 

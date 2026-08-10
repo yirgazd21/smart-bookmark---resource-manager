@@ -193,6 +193,7 @@ const createBookmark = async (req, res, next) => {
       url,
       title,
       description,
+      summary,
       category, // category ID or Category Name/slug
       subcategory,
       pricing,
@@ -262,6 +263,7 @@ const createBookmark = async (req, res, next) => {
     const platformResource = await PlatformResource.findOne({ url: normalizedUrl });
     const resolvedSubcategory = subcategory || (platformResource ? platformResource.subcategory : '');
     const resolvedPricing = pricing || (platformResource ? platformResource.pricing : 'unknown');
+    const resolvedSummary = summary || (platformResource ? platformResource.summary : '');
 
     // Create bookmark record
     const bookmark = await Bookmark.create({
@@ -269,6 +271,7 @@ const createBookmark = async (req, res, next) => {
       url: normalizedUrl,
       title: title || metadata.title || 'Untitled Resource',
       description: description || metadata.description || '',
+      summary: resolvedSummary,
       category: categoryId,
       subcategory: resolvedSubcategory,
       pricing: resolvedPricing,
@@ -311,6 +314,7 @@ const updateBookmark = async (req, res, next) => {
     const {
       title,
       description,
+      summary,
       category,
       tags,
       notes,
@@ -335,6 +339,7 @@ const updateBookmark = async (req, res, next) => {
     // Update fields
     if (title !== undefined) bookmark.title = title;
     if (description !== undefined) bookmark.description = description;
+    if (summary !== undefined) bookmark.summary = summary;
     if (notes !== undefined) bookmark.notes = notes;
     if (isFavorite !== undefined) bookmark.isFavorite = isFavorite;
     if (isRead !== undefined) bookmark.isRead = isRead;

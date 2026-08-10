@@ -24,7 +24,8 @@ import {
   Sparkles,
   ChevronDown,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  HeartCrack
 } from 'lucide-react';
 
 const MainLayout = ({ children }) => {
@@ -116,6 +117,7 @@ const MainLayout = ({ children }) => {
     if (path === '/search') return 'Search';
     if (path === '/import') return 'Import Bookmarks';
     if (path === '/export') return 'Export Bookmarks';
+    if (path === '/health') return 'Link Health Scan';
     if (path === '/settings') return 'Settings';
     if (path === '/admin') return 'Admin Dashboard';
     if (path.startsWith('/collections/')) return 'Collection Details';
@@ -140,6 +142,7 @@ const MainLayout = ({ children }) => {
     { name: 'Search', path: '/search', icon: Search },
     { name: 'Import', path: '/import', icon: Upload },
     { name: 'Export', path: '/export', icon: Download },
+    { name: 'Link Health', path: '/health', icon: HeartCrack },
     { name: 'Settings', path: '/settings', icon: Settings }
   ];
 

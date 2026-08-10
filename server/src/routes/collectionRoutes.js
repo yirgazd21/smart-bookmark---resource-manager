@@ -7,6 +7,8 @@ const {
   deleteCollection,
   addBookmark,
   removeBookmark,
+  addCollaborator,
+  removeCollaborator,
   getSharedCollection
 } = require('../controllers/collectionController');
 const authMiddleware = require('../middleware/authMiddleware');
@@ -30,5 +32,8 @@ router.route('/:id')
 
 router.post('/:id/bookmarks', addBookmark);
 router.delete('/:id/bookmarks/:bookmarkId', removeBookmark);
+
+router.post('/:id/collaborators', addCollaborator);
+router.delete('/:id/collaborators/:userId', removeCollaborator);
 
 module.exports = router;

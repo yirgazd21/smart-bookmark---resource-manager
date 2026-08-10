@@ -135,8 +135,51 @@ Summary:`;
   }
 };
 
+/**
+ * Chat with the user's bookmarks library using Gemini AI
+ */
+const chatWithBookmarks = async (prompt, bookmarks) => {
+  if (!genAI) {
+    return "Gemini API key is not configured. Please add `AI_API_KEY` to your environment variables to enable the AI Chat Assistant.";
+  }
+
+  try {
+    // Format bookmarks context (limit to top 80 to prevent prompt token limits)
+    const contextList = bookmarks.slice(0, 80).map((b, idx) => {
+      const tagsStr = b.tags && b.tags.length > 0 ? b.tags.map(t => t.name).join(', ') : 'none';
+      const catStr = b.category ? b.category.name : 'other';
+      return `${idx + 1}. Title: "${b.title}"\n   URL: ${b.url}\n   Category: ${catStr}\n   Tags: [${tagsStr}]\n   Description: "${b.description || ''}"\n   Notes: "${b.notes || ''}"\n   Health Status: ${b.healthStatus || 'working'}`;
+    }).join('\n\n');
+
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const systemPrompt = `You are "Antigravity Bookmarks AI", a smart companion for the SmartBookmark manager app.
+You have access to the user's saved bookmarks listed below.
+Your task is to answer their natural language question or request by referencing, summarizing, analyzing, or recommending websites from their library.
+
+Rules:
+1. Try to reference specific websites from the context when explaining or listing options.
+2. Provide clickable markdown links using the format [Website Name](url) when referencing bookmarks.
+3. Be helpful, concise, and professional.
+4. If they ask about something not in their bookmarks, you can answer using general knowledge but gently remind them of what they have saved.
+5. If they have no bookmarks saved yet, welcome them and invite them to add some!
+
+User's Bookmark Library:
+${contextList || 'No bookmarks saved yet.'}
+
+Question: "${prompt}"
+Answer:`;
+
+    const result = await model.generateContent(systemPrompt);
+    return result.response.text().trim();
+  } catch (err) {
+    console.error('[AIService] AI chat query failed:', err.message);
+    throw new Error('AI search assistant experienced an issue generating a response.');
+  }
+};
+
 module.exports = {
   suggestCategory,
   suggestTags,
-  generateSummary
+  generateSummary,
+  chatWithBookmarks
 };
