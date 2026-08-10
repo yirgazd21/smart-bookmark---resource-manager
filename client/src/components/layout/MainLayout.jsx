@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -40,6 +40,16 @@ const MainLayout = ({ children }) => {
   const [categories, setCategories] = useState([]);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [topicsFocused, setTopicsFocused] = useState(false);
+  const navRef = useRef(null);
+
+  const handleExploreTopicsClick = () => {
+    setTopicsFocused(!topicsFocused);
+    if (navRef.current) {
+      navRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Fetch recent notifications
   const fetchNotifications = async () => {
@@ -154,7 +164,7 @@ const MainLayout = ({ children }) => {
         }}>
           {sidebarCollapsed ? (
             <button
-              onClick={() => setSidebarCollapsed(false)}
+              onClick={() => { setSidebarCollapsed(false); setTopicsFocused(true); }}
               title="Expand Sidebar"
               style={{
                 width: '36px',
@@ -175,10 +185,39 @@ const MainLayout = ({ children }) => {
             </button>
           ) : (
             <>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+              {topicsFocused ? (
+                <button
+                  onClick={() => setTopicsFocused(false)}
+                  title="Back to main menu"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'hsl(var(--primary))',
+                    fontSize: '1.125rem',
+                    fontWeight: 800,
+                    padding: 0
+                  }}
+                >
+                  <ChevronLeft size={20} />
+                  <span>Explore Topics</span>
+                </button>
+              ) : (
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+              )}
+              
               <button
-                onClick={() => setSidebarCollapsed(true)}
-                title="Collapse Sidebar"
+                onClick={() => {
+                  if (topicsFocused) {
+                    setTopicsFocused(false);
+                  } else {
+                    setSidebarCollapsed(true);
+                  }
+                }}
+                title={topicsFocused ? "Back to main menu" : "Collapse Sidebar"}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -193,7 +232,7 @@ const MainLayout = ({ children }) => {
                 onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
               >
-                <Menu size={18} />
+                {topicsFocused ? <ChevronLeft size={18} /> : <Menu size={18} />}
               </button>
             </>
           )}
@@ -206,8 +245,8 @@ const MainLayout = ({ children }) => {
           </button>
         </div>
         
-        <nav style={{ padding: '1rem 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, overflowY: 'auto' }}>
-          {navLinks.map((link) => {
+        <nav ref={navRef} style={{ padding: '1rem 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, overflowY: 'auto' }}>
+          {!topicsFocused && navLinks.map((link) => {
             const LinkIcon = link.icon;
             const isActive = location.pathname === link.path || (link.path !== '/dashboard' && location.pathname.startsWith(link.path));
             return (
@@ -251,115 +290,167 @@ const MainLayout = ({ children }) => {
           {/* Dynamic Categories Section */}
           {categories.length > 0 && (
             <>
-              {!sidebarCollapsed ? (
-                <div style={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', padding: '1.25rem 1rem 0.5rem 1rem', borderTop: '1px solid hsl(var(--border) / 0.5)', marginTop: '0.5rem' }}>
+              {!topicsFocused && !sidebarCollapsed && (
+                <button
+                  onClick={handleExploreTopicsClick}
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 'bold',
+                    textTransform: 'uppercase',
+                    color: 'hsl(var(--muted-foreground))',
+                    padding: '1.25rem 1.0625rem 0.5rem 1.0625rem',
+                    borderTop: '1px solid hsl(var(--border) / 0.5)',
+                    marginTop: '0.5rem',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    width: '100%',
+                    display: 'block',
+                    outline: 'none',
+                    transition: 'color 0.2s'
+                  }}
+                  onMouseOver={(e) => e.currentTarget.style.color = 'hsl(var(--primary))'}
+                  onMouseOut={(e) => e.currentTarget.style.color = 'hsl(var(--muted-foreground))'}
+                >
                   Explore Topics
-                </div>
-              ) : (
-                <div style={{ borderTop: '1px solid hsl(var(--border) / 0.5)', marginTop: '0.5rem', paddingTop: '0.5rem' }} />
+                </button>
+              )}
+
+              {topicsFocused && !sidebarCollapsed && (
+                <button
+                  onClick={() => setTopicsFocused(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.625rem 0.75rem',
+                    borderRadius: 'var(--radius)',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: 'hsl(var(--primary))',
+                    backgroundColor: 'hsl(var(--primary) / 0.05)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    width: '100%',
+                    marginBottom: '0.75rem',
+                    textAlign: 'left',
+                    outline: 'none',
+                    transition: 'background-color 0.2s'
+                  }}
+                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.1)'}
+                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.05)'}
+                >
+                  <ChevronLeft size={14} />
+                  Back to Main Menu
+                </button>
               )}
               
-              {categories.filter(c => c.slug !== 'other').map((cat) => {
-                const hasSub = cat.subcategories && cat.subcategories.length > 0;
-                const isExpanded = expandedCategory === cat.slug;
-                
-                if (hasSub) {
-                  return (
-                    <div key={cat._id} style={{ display: 'flex', flexDirection: 'column' }}>
-                      <button
-                        onClick={() => {
-                          if (sidebarCollapsed) {
-                            setSidebarCollapsed(false);
-                            setExpandedCategory(cat.slug);
-                          } else {
-                            toggleCategoryExpand(cat.slug);
-                          }
-                        }}
-                        title={sidebarCollapsed ? cat.name : undefined}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: sidebarCollapsed ? 'center' : 'space-between',
-                          width: '100%',
-                          padding: '0.625rem 0.75rem',
-                          borderRadius: 'var(--radius)',
-                          fontSize: '0.8125rem',
-                          fontWeight: 500,
-                          backgroundColor: 'transparent',
-                          color: 'hsl(var(--muted-foreground))',
-                          border: 'none',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s',
-                          textAlign: 'left'
-                        }}
-                        onMouseOver={(e) => {
-                          e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
-                          e.currentTarget.style.color = 'hsl(var(--foreground))';
-                        }}
-                        onMouseOut={(e) => {
-                          e.currentTarget.style.backgroundColor = 'transparent';
-                          e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-                        }}
-                      >
-                        <span style={{ display: 'flex', alignItems: 'center', gap: sidebarCollapsed ? '0' : '0.5rem' }}>
-                          <Sparkles size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
-                          {!sidebarCollapsed && cat.name}
-                        </span>
-                        {!sidebarCollapsed && <ChevronDown size={12} style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
-                      </button>
+              {(topicsFocused || !sidebarCollapsed || sidebarCollapsed) && (
+                <>
+                  {categories.filter(c => c.slug !== 'other').map((cat) => {
+                    const hasSub = cat.subcategories && cat.subcategories.length > 0;
+                    const isExpanded = expandedCategory === cat.slug;
+                    
+                    if (hasSub) {
+                      return (
+                        <div key={cat._id} style={{ display: 'flex', flexDirection: 'column' }}>
+                          <button
+                            onClick={() => {
+                              if (sidebarCollapsed) {
+                                setSidebarCollapsed(false);
+                                setExpandedCategory(cat.slug);
+                              } else {
+                                toggleCategoryExpand(cat.slug);
+                              }
+                            }}
+                            title={sidebarCollapsed ? cat.name : undefined}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+                              width: '100%',
+                              padding: '0.625rem 0.75rem',
+                              borderRadius: 'var(--radius)',
+                              fontSize: '0.8125rem',
+                              fontWeight: 500,
+                              backgroundColor: 'transparent',
+                              color: 'hsl(var(--muted-foreground))',
+                              border: 'none',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s',
+                              textAlign: 'left'
+                            }}
+                            onMouseOver={(e) => {
+                              e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
+                              e.currentTarget.style.color = 'hsl(var(--foreground))';
+                            }}
+                            onMouseOut={(e) => {
+                              e.currentTarget.style.backgroundColor = 'transparent';
+                              e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+                            }}
+                          >
+                            <span style={{ display: 'flex', alignItems: 'center', gap: sidebarCollapsed ? '0' : '0.5rem' }}>
+                              <Sparkles size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                              {!sidebarCollapsed && cat.name}
+                            </span>
+                            {!sidebarCollapsed && <ChevronDown size={12} style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
+                          </button>
 
-                      {isExpanded && !sidebarCollapsed && (
-                        <div style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem', marginBottom: '0.5rem', borderLeft: '1px solid hsl(var(--border))', marginLeft: '1.25rem' }}>
-                          <Link to={`/explore?category=${cat.slug}`} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>All {cat.name}</Link>
-                          
-                          <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Subcategories</span>
-                          {cat.subcategories.map((sub) => (
-                            <Link key={sub} to={getCategoryFilterLink(cat.slug, 'subcategory', sub)} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px', textTransform: 'capitalize' }}>
-                              {sub.replace('-', ' ')}
-                            </Link>
-                          ))}
+                          {isExpanded && !sidebarCollapsed && (
+                            <div style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem', marginBottom: '0.5rem', borderLeft: '1px solid hsl(var(--border))', marginLeft: '1.25rem' }}>
+                              <Link to={`/explore?category=${cat.slug}`} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>All {cat.name}</Link>
+                              
+                              <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Subcategories</span>
+                              {cat.subcategories.map((sub) => (
+                                <Link key={sub} to={getCategoryFilterLink(cat.slug, 'subcategory', sub)} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px', textTransform: 'capitalize' }}>
+                                  {sub.replace('-', ' ')}
+                                </Link>
+                              ))}
 
-                          <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Pricing</span>
-                          <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'free')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Free</Link>
-                          <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'freemium')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Freemium</Link>
-                          <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'paid')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Paid</Link>
+                              <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Pricing</span>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'free')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Free</Link>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'freemium')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Freemium</Link>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'paid')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Paid</Link>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                } else {
-                  return (
-                    <Link
-                      key={cat._id}
-                      to={`/explore?category=${cat.slug}`}
-                      title={sidebarCollapsed ? cat.name : undefined}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-                        gap: sidebarCollapsed ? '0' : '0.5rem',
-                        padding: '0.625rem 0.75rem',
-                        borderRadius: 'var(--radius)',
-                        fontSize: '0.8125rem',
-                        fontWeight: 500,
-                        color: 'hsl(var(--muted-foreground))',
-                        transition: 'all 0.2s'
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
-                        e.currentTarget.style.color = 'hsl(var(--foreground))';
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-                      }}
-                    >
-                      <Compass size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
-                      {!sidebarCollapsed && cat.name}
-                    </Link>
-                  );
-                }
-              })}
+                      );
+                    } else {
+                      return (
+                        <Link
+                          key={cat._id}
+                          to={`/explore?category=${cat.slug}`}
+                          title={sidebarCollapsed ? cat.name : undefined}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                            gap: sidebarCollapsed ? '0' : '0.5rem',
+                            padding: '0.625rem 0.75rem',
+                            borderRadius: 'var(--radius)',
+                            fontSize: '0.8125rem',
+                            fontWeight: 500,
+                            color: 'hsl(var(--muted-foreground))',
+                            transition: 'all 0.2s'
+                          }}
+                          onMouseOver={(e) => {
+                            e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
+                            e.currentTarget.style.color = 'hsl(var(--foreground))';
+                          }}
+                          onMouseOut={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent';
+                            e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+                          }}
+                        >
+                          <Compass size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                          {!sidebarCollapsed && cat.name}
+                        </Link>
+                      );
+                    }
+                  })}
+                </>
+              )}
             </>
           )}
         </nav>
@@ -434,7 +525,7 @@ const MainLayout = ({ children }) => {
 
       {/* Main Content Area */}
       <div className="main-content">
-        {/* Header Bar (Styled using .navbar for alignment and glassmorphism) */}
+        {/* Header Bar */}
         <header className="navbar">
           <button
             className="mobile-toggle-btn"
