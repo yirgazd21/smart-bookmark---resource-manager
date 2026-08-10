@@ -124,10 +124,36 @@ npm run seed
 * **Admin Login**: `admin@smartbookmark.com` / `adminpassword123`
 * **Demo User Login**: `john@example.com` / `userpassword123`
 
-### 5. Running the Application
+### 5. Running in Development
 Start the API server and Vite client concurrently in development mode:
 ```bash
 npm run dev
 ```
 * The React frontend loads on `http://localhost:5173`.
-* The Express server runs on `http://localhost:5000`.
+* The Express server runs on `http://localhost:5000` (API proxy).
+
+---
+
+## Production Deployment
+
+This application is ready to deploy as a unified service. In production, the Express backend serves the React frontend statically.
+
+### 1. Compile and Run Locally (Production Check)
+To test the production build locally:
+1. Set the Node environment to production:
+   * **Linux/macOS**: `export NODE_ENV=production`
+   * **Windows (CMD)**: `set NODE_ENV=production`
+2. Build the client and start the server:
+   ```bash
+   npm run build
+   npm start
+   ```
+3. Open `http://localhost:5000` in your browser. The Express server is now running both the API endpoints and serving the React frontend.
+
+### 2. Deploying to Cloud Platforms (Render, Heroku, VPS)
+* **Build Command**: `npm run install:all` (This installs server/client dependencies and builds static assets in one step).
+* **Start Command**: `npm start`
+* **Environment Variables**:
+  * Set `NODE_ENV=production`
+  * Set `PORT=5000` (or leave empty to let the server bind to the host's port)
+  * Provide `MONGODB_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, and `AI_API_KEY`.

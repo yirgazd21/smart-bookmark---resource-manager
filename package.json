@@ -9,9 +9,10 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "start": "npm run start --prefix server",
     "seed": "npm run seed --prefix server",
+    "build": "npm run build --prefix client",
     "install:server": "npm install --prefix server",
     "install:client": "npm install --prefix client",
-    "install:all": "npm install && npm run install:server && npm run install:client"
+    "install:all": "npm install && npm run install:server && npm run install:client && npm run build"
   },
   "dependencies": {
     "concurrently": "^8.2.2"
