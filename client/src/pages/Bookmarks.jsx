@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -25,6 +26,7 @@ const Bookmarks = () => {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   const [tagsList, setTagsList] = useState([]);
+  const [collections, setCollections] = useState([]);
 
   // Filter & Search states
   const [search, setSearch] = useState('');
@@ -63,9 +65,10 @@ const Bookmarks = () => {
 
   const fetchFilters = async () => {
     try {
-      const [catRes, tagRes] = await Promise.all([
+      const [catRes, tagRes, colRes] = await Promise.all([
         api.get('/api/categories'),
-        api.get('/api/tags')
+        api.get('/api/tags'),
+        api.get('/api/collections')
       ]);
       if (catRes.ok) {
         const json = await catRes.json();
@@ -74,6 +77,10 @@ const Bookmarks = () => {
       if (tagRes.ok) {
         const json = await tagRes.json();
         setTagsList(json.data);
+      }
+      if (colRes.ok) {
+        const json = await colRes.json();
+        setCollections(json.data);
       }
     } catch (e) {
       console.error(e);
@@ -214,6 +221,23 @@ const Bookmarks = () => {
       fetchBookmarks();
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleAddToCollection = async (bookmarkId, collectionId) => {
+    if (!collectionId) return;
+    try {
+      const res = await api.post(`/api/collections/${collectionId}/bookmarks`, { bookmarkId });
+      const json = await res.json();
+      if (res.ok) {
+        addNotification('Bookmark added to collection!', 'success');
+        fetchFilters(); // Refresh collection states
+      } else {
+        addNotification(json.message || 'Failed to add to collection', 'error');
+      }
+    } catch (err) {
+      console.error(err);
+      addNotification('Could not associate bookmark', 'error');
     }
   };
 
@@ -364,12 +388,7 @@ const Bookmarks = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
-                      <img
-                        src={b.favicon || 'https://via.placeholder.com/16'}
-                        alt="favicon"
-                        style={{ width: '16px', height: '16px', borderRadius: '2px', objectFit: 'contain' }}
-                        onError={(e) => e.target.src = 'https://via.placeholder.com/16'}
-                      />
+                      <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                       <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
                     </div>
                     
@@ -434,7 +453,29 @@ const Bookmarks = () => {
                     )}
                   </div>
                   
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                    {/* Add to collection directly on the card */}
+                    <select
+                      onChange={(e) => handleAddToCollection(b._id, e.target.value)}
+                      defaultValue=""
+                      style={{
+                        fontSize: '11px',
+                        padding: '0.25rem',
+                        borderRadius: '4px',
+                        border: '1px solid hsl(var(--border))',
+                        backgroundColor: 'hsl(var(--card))',
+                        color: 'hsl(var(--muted-foreground))',
+                        maxWidth: '120px',
+                        outline: 'none',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <option value="" disabled>Add to Folder...</option>
+                      {collections.map((col) => (
+                        <option key={col._id} value={col._id}>{col.name}</option>
+                      ))}
+                    </select>
+
                     <button onClick={() => handleOpenEdit(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))', padding: '0.25rem' }}>
                       <Edit size={14} />
                     </button>

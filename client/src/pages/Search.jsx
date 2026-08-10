@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
+import useDebounce from '../hooks/useDebounce';
 import { api } from '../services/api';
 import Spinner from '../components/common/Spinner';
 import Button from '../components/common/Button';
@@ -17,6 +19,9 @@ const Search = () => {
   const [isRead, setIsRead] = useState('');
   const [sortBy, setSortBy] = useState('newest');
 
+  // Debounce the query input state by 300ms
+  const debouncedQuery = useDebounce(query, 300);
+
   const fetchCategories = async () => {
     try {
       const res = await api.get('/api/categories');
@@ -33,7 +38,7 @@ const Search = () => {
     setLoading(true);
     try {
       const params = new URLSearchParams({
-        q: query,
+        q: debouncedQuery,
         sortBy
       });
       if (category) params.append('category', category);
@@ -54,17 +59,17 @@ const Search = () => {
 
   useEffect(() => {
     fetchCategories();
-    executeSearch(); // Initial load of all bookmarks
   }, []);
+
+  // Automatically trigger search on variable changes (fast search)
+  useEffect(() => {
+    executeSearch();
+  }, [debouncedQuery, category, isFavorite, isRead, sortBy]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     executeSearch();
   };
-
-  useEffect(() => {
-    executeSearch();
-  }, [category, isFavorite, isRead, sortBy]);
 
   const handleOpenBookmark = async (b) => {
     window.open(b.url, '_blank');
@@ -169,7 +174,7 @@ const Search = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
-                      <img src={b.favicon || 'https://via.placeholder.com/16'} alt="favicon" style={{ width: '16px', height: '16px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
+                      <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                       <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
                     </div>
                     {b.isFavorite && <Star size={16} fill="hsl(38 92% 50%)" color="hsl(38 92% 50%)" />}

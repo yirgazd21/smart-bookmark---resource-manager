@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -281,7 +282,7 @@ const Collections = () => {
                       col.bookmarks.map((b) => (
                         <div key={b._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid hsl(var(--border))', fontSize: '0.8125rem' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
-                            <img src={b.favicon || 'https://via.placeholder.com/16'} alt="favicon" style={{ width: '16px', height: '16px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
+                            <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                             <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</span>
                             <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.75rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>({b.url})</span>
                           </div>
@@ -378,7 +379,7 @@ const Collections = () => {
                       style={{ cursor: 'pointer' }}
                     />
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
-                      <img src={b.favicon || 'https://via.placeholder.com/16'} alt="favicon" style={{ width: '16px', height: '16px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
+                      <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                       <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</span>
                     </div>
                   </label>

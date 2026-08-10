@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -201,12 +202,7 @@ const Explore = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
-                      <img
-                        src={res.logo || 'https://via.placeholder.com/32'}
-                        alt="logo"
-                        style={{ width: '32px', height: '32px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#fff', border: '1px solid hsl(var(--border))' }}
-                        onError={(e) => e.target.src = 'https://via.placeholder.com/32'}
-                      />
+                      <LogoAvatar logo={res.logo} title={res.title} size={32} />
                       <div style={{ overflow: 'hidden' }}>
                         <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{res.title}</h3>
                         <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>

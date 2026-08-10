@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 import Spinner from '../components/common/Spinner';
@@ -82,12 +83,7 @@ const Favorites = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
-                      <img
-                        src={b.favicon || 'https://via.placeholder.com/16'}
-                        alt="favicon"
-                        style={{ width: '16px', height: '16px', borderRadius: '2px', objectFit: 'contain' }}
-                        onError={(e) => e.target.src = 'https://via.placeholder.com/16'}
-                      />
+                      <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                       <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
                     </div>
                     <button

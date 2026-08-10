@@ -1,26 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
+import Spinner from '../components/common/Spinner';
 import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
-import Spinner from '../components/common/Spinner';
 import {
   Bookmark,
   Star,
   FolderHeart,
   BookOpen,
-  Plus,
-  ExternalLink,
   Sparkles,
-  RefreshCw,
-  FolderPlus
+  ArrowRight,
+  Plus,
+  AlertTriangle,
+  History,
+  TrendingUp,
+  Globe
 } from 'lucide-react';
 
 const Dashboard = () => {
-  const { addNotification } = useNotification();
   const navigate = useNavigate();
+  const { addNotification } = useNotification();
 
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,8 +44,10 @@ const Dashboard = () => {
   const [thumbnail, setThumbnail] = useState('');
   const [isFetched, setIsFetched] = useState(false);
 
-  // Categories list cache
+  // Categories & Collections cache
   const [allCategories, setAllCategories] = useState([]);
+  const [collectionsList, setCollectionsList] = useState([]);
+  const [selectedCollectionId, setSelectedCollectionId] = useState('');
 
   const fetchDashboardData = async () => {
     try {
@@ -70,9 +75,22 @@ const Dashboard = () => {
     }
   };
 
+  const fetchCollections = async () => {
+    try {
+      const res = await api.get('/api/collections');
+      if (res.ok) {
+        const json = await res.json();
+        setCollectionsList(json.data);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
     fetchDashboardData();
     fetchCategories();
+    fetchCollections();
   }, []);
 
   const handleFetchAiData = async () => {
@@ -108,7 +126,6 @@ const Dashboard = () => {
       addNotification('Metadata resolved with AI suggestions!', 'success');
     } catch (err) {
       addNotification(err.message || 'Scraper failed. Please enter details manually.', 'error');
-      // Set empty so user can fill manually
       setIsFetched(true);
     } finally {
       setAiFetching(false);
@@ -139,6 +156,13 @@ const Dashboard = () => {
         throw new Error(json.message || 'Failed to save bookmark');
       }
 
+      // If collection is selected, link it
+      if (selectedCollectionId) {
+        await api.post(`/api/collections/${selectedCollectionId}/bookmarks`, {
+          bookmarkId: json.data._id
+        });
+      }
+
       addNotification('Bookmark saved successfully!', 'success');
       setQuickAddOpen(false);
       resetQuickAddForm();
@@ -159,22 +183,8 @@ const Dashboard = () => {
     setNotes('');
     setFavicon('');
     setThumbnail('');
+    setSelectedCollectionId('');
     setIsFetched(false);
-  };
-
-  const handleSavePlatformResource = async (resourceId) => {
-    try {
-      const res = await api.post(`/api/resources/${resourceId}/save`);
-      const json = await res.json();
-      if (res.ok) {
-        addNotification('Platform resource saved to your library!', 'success');
-        fetchDashboardData();
-      } else {
-        addNotification(json.message || 'Could not save resource', 'error');
-      }
-    } catch (e) {
-      console.error(e);
-    }
   };
 
   const trackVisitAndOpen = async (bookmark) => {
@@ -251,103 +261,150 @@ const Dashboard = () => {
               <BookOpen size={24} />
             </div>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Unread</p>
+              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Unread Links</p>
               <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{counts.totalUnread}</h3>
             </div>
           </div>
         </div>
 
-        {/* Dashboard Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'start' }}>
+        {/* Dashboard Grid split: Left recent bookmarks, Right recommendations */}
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'start' }} className="grid-responsive">
           
-          {/* Left Side Lists */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            {/* Recently Added Bookmarks */}
-            <div className="glass-panel" style={{ padding: '1.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Recently Saved</h3>
-              {(!stats?.recentlyAdded || stats.recentlyAdded.length === 0) ? (
-                <div style={{ textAlign: 'center', padding: '2rem', color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>
-                  No bookmarks saved yet. Click "Quick Add" to add your first bookmark.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  {stats.recentlyAdded.map((b) => (
-                    <div key={b._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
-                        <img src={b.favicon || 'https://via.placeholder.com/16'} alt="favicon" style={{ width: '16px', height: '16px', borderRadius: '2px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
-                        <div style={{ overflow: 'hidden' }}>
-                          <p style={{ fontWeight: 600, fontSize: '0.875rem', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</p>
-                          <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.url}</p>
-                        </div>
-                      </div>
-                      <button onClick={() => trackVisitAndOpen(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--primary))', padding: '0.5rem', borderRadius: '50%' }}>
-                        <ExternalLink size={16} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Popular/Suggested resources */}
-            <div className="glass-panel" style={{ padding: '1.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Suggested Platform Resources</h3>
-              {(!stats?.suggestedResources || stats.suggestedResources.length === 0) ? (
-                <div style={{ textAlign: 'center', padding: '2rem', color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>
-                  No suggestions available. Check back later!
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-                  {stats.suggestedResources.map((res) => (
-                    <div key={res._id} style={{ padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.75rem' }}>
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                          <img src={res.logo || 'https://via.placeholder.com/16'} alt="logo" style={{ width: '16px', height: '16px', borderRadius: '2px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
-                          <h4 style={{ fontSize: '0.875rem', fontWeight: 700 }}>{res.title}</h4>
-                        </div>
-                        <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{res.description}</p>
-                      </div>
-                      <Button size="small" variant="secondary" onClick={() => handleSavePlatformResource(res._id)}>
-                        Save to Library
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right Side Categories Split */}
+          {/* Recent Bookmarks */}
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>My Categories</h3>
-            {(!stats?.categoriesOverview || stats.categoriesOverview.length === 0) ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>
-                No active categories.
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 style={{ fontSize: '1.0625rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <History size={18} style={{ color: 'hsl(var(--primary))' }} />
+                Recently Added Bookmarks
+              </h3>
+              <Button variant="outline" size="small" onClick={() => navigate('/bookmarks')}>
+                View All
+                <ArrowRight size={14} />
+              </Button>
+            </div>
+
+            {(!stats?.recentBookmarks || stats.recentBookmarks.length === 0) ? (
+              <div style={{ textAlign: 'center', padding: '3rem', color: 'hsl(var(--muted-foreground))' }}>
+                No bookmarks saved yet. Click "Quick Add" to add your first web link!
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {stats.categoriesOverview.map((item) => (
-                  <div key={item.category?._id || Math.random()} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem', borderBottom: '1px solid hsl(var(--border))' }}>
-                    <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{item.category?.name || 'Other'}</span>
-                    <span style={{ backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))', fontSize: '0.75rem', padding: '0.125rem 0.5rem', borderRadius: '10px', fontWeight: 'bold' }}>
-                      {item.count}
-                    </span>
+                {stats.recentBookmarks.map((b) => (
+                  <div
+                    key={b._id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.75rem 1rem',
+                      borderRadius: 'var(--radius)',
+                      border: '1px solid hsl(var(--border))',
+                      backgroundColor: 'hsl(var(--card) / 0.3)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
+                      <LogoAvatar logo={b.favicon} title={b.title} size={16} />
+                      <div style={{ overflow: 'hidden' }}>
+                        <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
+                        <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', display: 'block' }}>{b.url}</span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => trackVisitAndOpen(b)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'hsl(var(--primary))',
+                        fontSize: '0.8125rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem'
+                      }}
+                    >
+                      Open <ArrowRight size={12} />
+                    </button>
                   </div>
                 ))}
               </div>
             )}
           </div>
+
+          {/* AI / Platform Curation Recommendations */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            {/* AI Health Alert (Broken links) */}
+            {stats?.brokenLinksCount > 0 && (
+              <div
+                className="glass-panel"
+                style={{
+                  padding: '1.25rem',
+                  borderLeft: '4px solid hsl(var(--destructive))',
+                  backgroundColor: 'hsl(var(--destructive) / 0.03)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'hsl(var(--destructive))', marginBottom: '0.5rem' }}>
+                  <AlertTriangle size={18} />
+                  <h4 style={{ fontSize: '0.875rem', fontWeight: 800 }}>Broken Links Alert</h4>
+                </div>
+                <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+                  Our background health checker detected that <strong>{stats.brokenLinksCount}</strong> of your bookmarks may be offline or broken.
+                </p>
+                <Button
+                  variant="outline"
+                  size="small"
+                  onClick={() => navigate('/bookmarks?healthStatus=broken')}
+                  style={{ marginTop: '0.75rem', width: '100%', borderColor: 'hsl(var(--destructive) / 0.3)', color: 'hsl(var(--destructive))' }}
+                >
+                  Inspect Dead Links
+                </Button>
+              </div>
+            )}
+
+            {/* Recommendations */}
+            <div className="glass-panel" style={{ padding: '1.5rem' }}>
+              <h3 style={{ fontSize: '1.0625rem', fontWeight: 800, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <TrendingUp size={18} style={{ color: 'hsl(var(--primary))' }} />
+                Recommended for You
+              </h3>
+              
+              {(!stats?.recommendations || stats.recommendations.length === 0) ? (
+                <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', textAlign: 'center', padding: '1rem' }}>
+                  Check back later for personalized bookmarks recommendations.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {stats.recommendations.map((rec) => (
+                    <div key={rec._id} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', borderBottom: '1px solid hsl(var(--border) / 0.5)', paddingBottom: '0.75rem' }}>
+                      <h4 style={{ fontSize: '0.875rem', fontWeight: 700 }}>{rec.title}</h4>
+                      <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{rec.description}</p>
+                      <a
+                        href={rec.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '0.75rem', color: 'hsl(var(--primary))', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.25rem' }}
+                      >
+                        Explore Resource <ArrowRight size={12} />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Quick Add Modal */}
-        <Modal isOpen={quickAddOpen} onClose={() => { setQuickAddOpen(false); resetQuickAddForm(); }} title="Quick Add Bookmark">
-          <form onSubmit={handleSaveBookmark} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Modal isOpen={quickAddOpen} onClose={() => { setQuickAddOpen(false); resetQuickAddForm(); }} title="Quick Save Web Resource">
+          <form onSubmit={isFetched ? handleSaveBookmark : (e) => e.preventDefault()} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            
+            {/* URL input (always visible) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>URL</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Website URL</label>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <input
                   type="text"
-                  placeholder="https://example.com/resource"
+                  placeholder="https://example.com"
                   style={{
                     flex: 1,
                     padding: '0.5rem 0.75rem',
@@ -360,18 +417,23 @@ const Dashboard = () => {
                   }}
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
+                  disabled={isFetched || aiFetching}
+                  required
                 />
-                <Button onClick={handleFetchAiData} isLoading={aiFetching} variant="outline" style={{ display: 'flex', gap: '0.25rem' }}>
-                  <Sparkles size={16} />
-                  Analyze
-                </Button>
+                {!isFetched && (
+                  <Button type="button" onClick={handleFetchAiData} isLoading={aiFetching}>
+                    <Sparkles size={16} />
+                    Scrape Details
+                  </Button>
+                )}
               </div>
             </div>
 
+            {/* Resolved Metadata Fields (Visible only after fetch/scrape) */}
             {isFetched && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeIn 0.3s' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeIn 0.25s' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Title</label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Resource Title</label>
                   <input
                     type="text"
                     style={{
@@ -448,6 +510,29 @@ const Dashboard = () => {
                       onChange={(e) => setTags(e.target.value)}
                     />
                   </div>
+                </div>
+
+                {/* Add to Collection Select Field */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Add to Collection folder (Optional)</label>
+                  <select
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: 'var(--radius)',
+                      border: '1px solid hsl(var(--border))',
+                      backgroundColor: 'hsl(var(--card))',
+                      color: 'hsl(var(--foreground))',
+                      fontSize: '0.875rem',
+                      outline: 'none'
+                    }}
+                    value={selectedCollectionId}
+                    onChange={(e) => setSelectedCollectionId(e.target.value)}
+                  >
+                    <option value="">No Collection (Library Only)</option>
+                    {collectionsList.map((col) => (
+                      <option key={col._id} value={col._id}>{col.name}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>

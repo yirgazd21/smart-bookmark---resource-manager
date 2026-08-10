@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import MainLayout from '../../components/layout/MainLayout';
+import LogoAvatar from '../../components/common/LogoAvatar';
 import { api } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 import Spinner from '../../components/common/Spinner';
@@ -387,7 +388,7 @@ const AdminDashboard = () => {
                     <tr key={res._id} style={{ borderBottom: '1px solid hsl(var(--border))' }}>
                       <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <img src={res.logo || 'https://via.placeholder.com/16'} alt="logo" style={{ width: '16px', height: '16px', objectFit: 'contain' }} onError={(e) => e.target.src = 'https://via.placeholder.com/16'} />
+                          <LogoAvatar logo={res.logo} title={res.title} size={16} />
                           {res.title}
                           {res.featured && <Star size={12} fill="hsl(38 92% 50%)" color="hsl(38 92% 50%)" />}
                         </span>

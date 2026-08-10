@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import LogoAvatar from '../components/common/LogoAvatar';
 import { api } from '../services/api';
 import Spinner from '../components/common/Spinner';
 import { FolderHeart, ExternalLink, Bookmark, Globe } from 'lucide-react';
@@ -125,12 +126,7 @@ const SharedCollection = () => {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', overflow: 'hidden' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <img
-                    src={b.favicon || 'https://via.placeholder.com/16'}
-                    alt="favicon"
-                    style={{ width: '16px', height: '16px', objectFit: 'contain' }}
-                    onError={(e) => e.target.src = 'https://via.placeholder.com/16'}
-                  />
+                  <LogoAvatar logo={b.favicon} title={b.title} size={16} />
                   <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h3>
                 </div>
                 <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all' }}>{b.url}</span>

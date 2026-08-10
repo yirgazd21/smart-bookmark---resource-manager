@@ -36,7 +36,7 @@ const MainLayout = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [showNotificationList, setShowNotificationList] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [expandedCategories, setExpandedCategories] = useState({});
+  const [expandedCategory, setExpandedCategory] = useState(null);
 
   // Fetch recent notifications
   const fetchNotifications = async () => {
@@ -110,10 +110,7 @@ const MainLayout = ({ children }) => {
   };
 
   const toggleCategoryExpand = (slug) => {
-    setExpandedCategories((prev) => ({
-      ...prev,
-      [slug]: !prev[slug]
-    }));
+    setExpandedCategory((prev) => (prev === slug ? null : slug));
   };
 
   const getCategoryFilterLink = (categorySlug, paramType, paramValue) => {
@@ -203,7 +200,7 @@ const MainLayout = ({ children }) => {
               
               {categories.filter(c => c.slug !== 'other').map((cat) => {
                 const hasSub = cat.subcategories && cat.subcategories.length > 0;
-                const isExpanded = !!expandedCategories[cat.slug];
+                const isExpanded = expandedCategory === cat.slug;
                 
                 if (hasSub) {
                   return (
