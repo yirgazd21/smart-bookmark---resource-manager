@@ -153,22 +153,49 @@ const MainLayout = ({ children }) => {
           height: 'var(--navbar-height)'
         }}>
           {sidebarCollapsed ? (
-            <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              backgroundColor: 'hsl(var(--primary))',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 800,
-              fontSize: '1.125rem'
-            }}>
+            <button
+              onClick={() => setSidebarCollapsed(false)}
+              title="Expand Sidebar"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '8px',
+                backgroundColor: 'hsl(var(--primary) / 0.1)',
+                color: 'hsl(var(--primary))',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 800,
+                fontSize: '1rem',
+                border: 'none',
+                cursor: 'pointer'
+              }}
+            >
               SB
-            </div>
+            </button>
           ) : (
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+            <>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+              <button
+                onClick={() => setSidebarCollapsed(true)}
+                title="Collapse Sidebar"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'hsl(var(--muted-foreground))',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0.375rem',
+                  borderRadius: '50%'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              >
+                <Menu size={18} />
+              </button>
+            </>
           )}
           <button
             style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--foreground))' }}

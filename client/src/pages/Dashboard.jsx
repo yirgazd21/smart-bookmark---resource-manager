@@ -283,13 +283,13 @@ const Dashboard = () => {
               </Button>
             </div>
 
-            {(!stats?.recentBookmarks || stats.recentBookmarks.length === 0) ? (
+            {(!stats?.recentlyAdded || stats.recentlyAdded.length === 0) ? (
               <div style={{ textAlign: 'center', padding: '3rem', color: 'hsl(var(--muted-foreground))' }}>
                 No bookmarks saved yet. Click "Quick Add" to add your first web link!
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {stats.recentBookmarks.map((b) => (
+                {stats.recentlyAdded.map((b) => (
                   <div
                     key={b._id}
                     style={{
@@ -368,13 +368,13 @@ const Dashboard = () => {
                 Recommended for You
               </h3>
               
-              {(!stats?.recommendations || stats.recommendations.length === 0) ? (
+              {(!stats?.suggestedResources || stats.suggestedResources.length === 0) ? (
                 <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', textAlign: 'center', padding: '1rem' }}>
                   Check back later for personalized bookmarks recommendations.
                 </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {stats.recommendations.map((rec) => (
+                  {stats.suggestedResources.map((rec) => (
                     <div key={rec._id} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', borderBottom: '1px solid hsl(var(--border) / 0.5)', paddingBottom: '0.75rem' }}>
                       <h4 style={{ fontSize: '0.875rem', fontWeight: 700 }}>{rec.title}</h4>
                       <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{rec.description}</p>
