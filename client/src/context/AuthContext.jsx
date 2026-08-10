@@ -103,8 +103,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithGoogle = async (idToken) => {
+    setLoading(true);
+    try {
+      const res = await api.post('/api/auth/google', { idToken });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Google authentication failed');
+      }
+
+      setAccessToken(data.data.accessToken);
+      setUser(data.data.user);
+      return data.data;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, loginWithGoogle, setUser }}>
       {children}
     </AuthContext.Provider>
   );

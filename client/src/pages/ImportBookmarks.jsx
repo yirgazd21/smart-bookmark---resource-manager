@@ -132,62 +132,41 @@ const ImportBookmarks = () => {
 
   return (
     <MainLayout>
-      <div className="page-container" style={{ maxWidth: '1000px' }}>
+      <div className="page-container max-w-[1000px]">
         
         {previewItems.length === 0 ? (
           /* File Upload Setup */
-          <div className="glass-panel" style={{ padding: '2.5rem', textAlign: 'center' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '1.5rem' }}>Upload Bookmarks backup</h3>
+          <div className="glass-panel p-10 text-center">
+            <h3 className="text-xl font-bold mb-6">Upload Bookmarks backup</h3>
             
-            <form onSubmit={handleGetPreview} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
-              <div style={{ display: 'flex', gap: '1.5rem', justifyContent: 'center' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.875rem', fontWeight: 600 }}>
-                  <input type="radio" checked={fileType === 'html'} onChange={() => setFileType('html')} />
+            <form onSubmit={handleGetPreview} className="flex flex-col gap-6 items-center">
+              <div className="flex gap-6 justify-center">
+                <label className="flex items-center gap-1 text-sm font-semibold cursor-pointer">
+                  <input type="radio" checked={fileType === 'html'} onChange={() => setFileType('html')} className="cursor-pointer" />
                   Browser HTML Export
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.875rem', fontWeight: 600 }}>
-                  <input type="radio" checked={fileType === 'json'} onChange={() => setFileType('json')} />
+                <label className="flex items-center gap-1 text-sm font-semibold cursor-pointer">
+                  <input type="radio" checked={fileType === 'json'} onChange={() => setFileType('json')} className="cursor-pointer" />
                   JSON Format
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.875rem', fontWeight: 600 }}>
-                  <input type="radio" checked={fileType === 'csv'} onChange={() => setFileType('csv')} />
+                <label className="flex items-center gap-1 text-sm font-semibold cursor-pointer">
+                  <input type="radio" checked={fileType === 'csv'} onChange={() => setFileType('csv')} className="cursor-pointer" />
                   CSV Spreadsheet
                 </label>
               </div>
 
-              <div
-                style={{
-                  border: '2px dashed hsl(var(--border))',
-                  borderRadius: 'var(--radius)',
-                  padding: '3rem 2rem',
-                  width: '100%',
-                  maxWidth: '500px',
-                  cursor: 'pointer',
-                  position: 'relative',
-                  backgroundColor: 'hsl(var(--card) / 0.3)'
-                }}
-                onMouseOver={(e) => e.currentTarget.style.borderColor = 'hsl(var(--primary))'}
-                onMouseOut={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
-              >
+              <div className="border-2 border-dashed border-border rounded py-12 px-8 w-full max-w-[500px] cursor-pointer relative bg-card/30 hover:border-primary transition-colors">
                 <input
                   type="file"
                   accept=".html,.htm,.json,.csv"
                   onChange={handleFileChange}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    opacity: 0,
-                    cursor: 'pointer'
-                  }}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                 />
-                <FileUp size={36} style={{ color: 'hsl(var(--muted-foreground))', marginBottom: '1rem' }} />
-                <p style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                <FileUp size={36} className="text-muted-foreground mb-4 mx-auto" />
+                <p className="text-sm font-semibold">
                   {fileName ? `Selected: ${fileName}` : 'Click or Drag file to this area to upload'}
                 </p>
-                <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', marginTop: '0.25rem' }}>
+                <p className="text-xs text-muted-foreground mt-1">
                   Supports standard browser HTML exports, JSON arrays, or CSV columns
                 </p>
               </div>
@@ -199,23 +178,23 @@ const ImportBookmarks = () => {
           </div>
         ) : (
           /* Preview List Table */
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div className="glass-panel p-6 flex flex-col gap-6">
+            <div className="flex justify-between items-center flex-wrap gap-4">
               <div>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: 700 }}>Import Preview ({previewItems.length} parsed items)</h3>
-                <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
+                <h3 className="text-lg font-bold">Import Preview ({previewItems.length} parsed items)</h3>
+                <p className="text-[0.8125rem] text-muted-foreground flex items-center gap-2 mt-1">
                   {duplicateCount > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'hsl(var(--warning))', fontWeight: 600 }}>
+                    <span className="inline-flex items-center gap-1 text-warning font-semibold">
                       <AlertTriangle size={14} /> {duplicateCount} duplicates ignored
                     </span>
                   )}
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'hsl(var(--success))', fontWeight: 600 }}>
+                  <span className="inline-flex items-center gap-1 text-success font-semibold">
                     <CheckCircle size={14} /> {selectedCount} items selected for import
                   </span>
                 </p>
               </div>
 
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="flex gap-2">
                 <Button variant="outline" size="small" onClick={() => toggleAllItems(true)}>Select All</Button>
                 <Button variant="outline" size="small" onClick={() => toggleAllItems(false)}>Deselect All</Button>
                 <Button variant="secondary" size="small" onClick={() => { setPreviewItems([]); setFileName(''); setFileContent(''); }}>Reset</Button>
@@ -223,39 +202,36 @@ const ImportBookmarks = () => {
             </div>
 
             {/* List */}
-            <div style={{ maxHeight: '480px', overflowY: 'auto', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem', textAlign: 'left' }}>
+            <div className="max-h-[480px] overflow-y-auto border border-border rounded">
+              <table className="w-full border-collapse text-[0.8125rem] text-left">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', fontWeight: 600 }}>
-                    <th style={{ padding: '0.75rem 1rem', width: '40px' }}>Import</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Title</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>URL</th>
-                    <th style={{ padding: '0.75rem 1rem', width: '150px' }}>Destination Folder</th>
+                  <tr className="border-b border-border bg-secondary font-semibold">
+                    <th className="py-3 px-4 w-10">Import</th>
+                    <th className="py-3 px-4">Title</th>
+                    <th className="py-3 px-4">URL</th>
+                    <th className="py-3 px-4 w-[150px]">Destination Folder</th>
                   </tr>
                 </thead>
                 <tbody>
                   {previewItems.map((item, idx) => (
                     <tr
                       key={idx}
-                      style={{
-                        borderBottom: '1px solid hsl(var(--border))',
-                        opacity: item.isDuplicate ? 0.55 : 1,
-                        backgroundColor: item.isDuplicate ? 'hsl(var(--warning) / 0.02)' : 'transparent'
-                      }}
+                      className={`border-b border-border ${item.isDuplicate ? 'bg-warning/5' : 'bg-transparent'}`}
+                      style={{ opacity: item.isDuplicate ? 0.55 : 1 }}
                     >
-                      <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
+                      <td className="py-3 px-4 text-center">
                         <input
                           type="checkbox"
                           checked={!!selectedItems[idx]}
                           onChange={() => toggleSelectItem(idx)}
                           disabled={item.isDuplicate}
-                          style={{ cursor: 'pointer' }}
+                          className="cursor-pointer"
                         />
                       </td>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>{item.title}</td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all' }}>{item.url}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        <span style={{ backgroundColor: 'hsl(var(--secondary))', padding: '0.125rem 0.5rem', borderRadius: '4px', fontSize: '10px', fontWeight: 600 }}>
+                      <td className="py-3 px-4 font-semibold">{item.title}</td>
+                      <td className="py-3 px-4 text-muted-foreground break-all">{item.url}</td>
+                      <td className="py-3 px-4">
+                        <span className="bg-secondary py-0.5 px-2 rounded text-[10px] font-semibold">
                           {item.folder}
                         </span>
                       </td>

@@ -255,70 +255,65 @@ const Collections = () => {
   return (
     <MainLayout>
       <div className="page-container">
-        
-        {/* Header section */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>My Folders & Collections</h2>
-            <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>Organize your saved resources into public/private folders.</p>
+            <h2 className="text-2xl font-extrabold">My Folders & Collections</h2>
+            <p className="text-muted-foreground text-sm">Organize your saved resources into public/private folders.</p>
           </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus size={18} />
-            Create Collection
+          <Button onClick={() => setCreateOpen(true)} className="flex gap-2">
+            <FolderPlus size={16} />
+            New Folder
           </Button>
         </div>
 
-        {/* Collections List */}
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
-            <Spinner />
+          <div className="flex justify-center p-16">
+            <Spinner size="large" />
           </div>
         ) : collections.length === 0 ? (
-          <div className="glass-panel" style={{ padding: '4rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
-            You haven't created or been added to any collections yet. Click "Create Collection" to start organizing.
+          <div className="glass-panel p-16 text-center text-muted-foreground">
+            No folders created yet. Click "New Folder" to get started!
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div className="flex flex-col gap-6">
             {collections.map((col) => {
-              const ownerId = col.userId?._id || col.userId;
-              const isOwner = user && ownerId && (ownerId.toString() === user.id.toString());
+              const isOwner = col.userId && user && (col.userId._id === user.id || col.userId === user.id);
               
               return (
-                <div key={col._id} className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                      <div style={{ padding: '0.75rem', borderRadius: 'var(--radius)', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
-                        {expandedId === col._id ? <FolderOpen size={24} /> : <Folder size={24} />}
+                <div key={col._id} className="glass-panel p-6 flex flex-col gap-4">
+                  <div className="flex justify-between items-center flex-wrap gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 rounded bg-primary/10 text-primary">
+                        <Folder size={24} />
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <h3 className="text-[1.0625rem] font-bold flex items-center gap-2 flex-wrap">
                           {col.name}
                           {col.isPublic ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '10px', backgroundColor: 'hsl(var(--success) / 0.1)', color: 'hsl(var(--success))', padding: '0.125rem 0.375rem', borderRadius: '4px' }}>
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-success/10 text-success py-0.5 px-1.5 rounded">
                               <Globe size={10} /> Public
                             </span>
                           ) : (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '10px', backgroundColor: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', padding: '0.125rem 0.375rem', borderRadius: '4px' }}>
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-muted text-muted-foreground py-0.5 px-1.5 rounded">
                               <Lock size={10} /> Private
                             </span>
                           )}
                           {!isOwner && (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '10px', backgroundColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', padding: '0.125rem 0.375rem', borderRadius: '4px' }}>
-                              <Users size={10} /> Shared Access
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-primary/15 text-primary py-0.5 px-1.5 rounded">
+                              <Users size={10} /> Shared
                             </span>
                           )}
                         </h3>
-                        <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', marginTop: '0.125rem' }}>{col.description || 'No description added.'}</p>
-                        <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', marginTop: '0.25rem' }}>
-                          {col.bookmarks?.length || 0} bookmarks • Created by: <span style={{ fontWeight: 600 }}>{isOwner ? 'You' : (col.userId?.username || 'Collaborator')}</span>
+                        <p className="text-[0.8125rem] text-muted-foreground mt-0.5">{col.description || 'No description added.'}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {col.bookmarks?.length || 0} bookmarks • Created by: <span className="font-semibold">{isOwner ? 'You' : (col.userId?.username || 'Collaborator')}</span>
                         </p>
                       </div>
                     </div>
 
-                    {/* Actions */}
-                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="flex gap-2 items-center flex-wrap">
                       {col.isPublic && (
-                        <Button variant="outline" size="small" onClick={() => copyShareLink(col)} style={{ display: 'flex', gap: '0.25rem' }}>
+                        <Button variant="outline" size="small" onClick={() => copyShareLink(col)}>
                           <Copy size={14} />
                           Copy Link
                         </Button>
@@ -329,7 +324,7 @@ const Collections = () => {
                           <Button variant="secondary" size="small" onClick={() => handleTogglePublic(col)}>
                             {col.isPublic ? 'Make Private' : 'Make Public'}
                           </Button>
-                          <Button variant="outline" size="small" onClick={() => handleOpenCollaborators(col)} style={{ display: 'flex', gap: '0.25rem' }}>
+                          <Button variant="outline" size="small" onClick={() => handleOpenCollaborators(col)}>
                             <Users size={14} />
                             Collabs ({col.collaborators?.length || 0})
                           </Button>
@@ -351,9 +346,7 @@ const Collections = () => {
                       {isOwner && (
                         <button
                           onClick={() => handleDeleteCollection(col._id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--destructive))', padding: '0.5rem', borderRadius: '50%' }}
-                          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.08)'}
-                          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                          className="bg-transparent border-none cursor-pointer text-destructive p-2 rounded-full hover:bg-destructive/10 transition-colors"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -416,15 +409,15 @@ const Collections = () => {
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="isPublic"
                 checked={isPublic}
                 onChange={(e) => setIsPublic(e.target.checked)}
-                style={{ cursor: 'pointer' }}
+                className="cursor-pointer"
               />
-              <label htmlFor="isPublic" style={{ fontSize: '0.875rem', fontWeight: 500, cursor: 'pointer' }}>
+              <label htmlFor="isPublic" className="text-sm font-medium cursor-pointer">
                 Make this collection public (shareable)
               </label>
             </div>
@@ -437,41 +430,31 @@ const Collections = () => {
 
         {/* Manage Bookmarks Modal */}
         <Modal isOpen={manageOpen} onClose={() => setManageOpen(false)} title={`Manage Bookmarks in ${activeCollection?.name}`}>
-          <form onSubmit={handleSaveCollectionBookmarks} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+          <form onSubmit={handleSaveCollectionBookmarks} className="flex flex-col gap-5">
+            <p className="text-[0.8125rem] text-muted-foreground">
               Select which bookmarks from your library should be included in this collection folder.
             </p>
 
-            <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)', padding: '0.5rem' }}>
+            <div className="max-h-[300px] overflow-y-auto border border-border rounded p-2">
               {allBookmarks.length === 0 ? (
-                <div style={{ padding: '1.5rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))', fontSize: '0.8125rem' }}>
+                <div className="p-6 text-center text-muted-foreground text-[0.8125rem]">
                   No bookmarks in your library. Add bookmarks first.
                 </div>
               ) : (
                 allBookmarks.map((b) => (
                   <label
                     key={b._id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                      padding: '0.5rem',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '0.8125rem'
-                    }}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                    className="flex items-center gap-3 p-2 rounded-[4px] cursor-pointer text-[0.8125rem] hover:bg-secondary transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={!!selectedBookmarkIds[b._id]}
                       onChange={() => handleToggleBookmarkSelection(b._id)}
-                      style={{ cursor: 'pointer' }}
+                      className="cursor-pointer"
                     />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
+                    <div className="flex items-center gap-2 overflow-hidden">
                       <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                      <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</span>
+                      <span className="font-semibold overflow-hidden text-ellipsis whitespace-nowrap">{b.title}</span>
                     </div>
                   </label>
                 ))
@@ -486,14 +469,14 @@ const Collections = () => {
 
         {/* Manage Collaborators Modal */}
         <Modal isOpen={collabOpen} onClose={() => setCollabOpen(false)} title={`Collaborators for ${activeCollection?.name}`}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <form onSubmit={handleAddCollaborator} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Invite by Username or Email</label>
+          <div className="flex flex-col gap-5">
+            <form onSubmit={handleAddCollaborator} className="flex gap-2 items-end">
+              <div className="flex-1 flex flex-col gap-1.5">
+                <label className="text-[0.8125rem] font-semibold text-muted-foreground">Invite by Username or Email</label>
                 <input
                   type="text"
                   placeholder="e.g. janedoe or jane@example.com"
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                   value={collabEmailOrUser}
                   onChange={(e) => setCollabEmailOrUser(e.target.value)}
                   required
@@ -503,22 +486,20 @@ const Collections = () => {
             </form>
 
             <div>
-              <h4 style={{ fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.5rem' }}>Current Collaborators</h4>
+              <h4 className="text-sm font-bold mb-2">Current Collaborators</h4>
               {(!activeCollection?.collaborators || activeCollection.collaborators.length === 0) ? (
-                <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))' }}>No collaborators invited yet.</p>
+                <p className="text-xs text-muted-foreground">No collaborators invited yet.</p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)', padding: '0.5rem', maxHeight: '180px', overflowY: 'auto' }}>
+                <div className="flex flex-col gap-2 border border-border rounded p-2 max-h-[180px] overflow-y-auto">
                   {activeCollection.collaborators.map((c) => (
-                    <div key={c._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8125rem', padding: '0.25rem 0.5rem', borderBottom: '1px solid hsl(var(--border) / 0.5)' }}>
+                    <div key={c._id} className="flex justify-between items-center text-[0.8125rem] py-1 px-2 border-b border-border/50">
                       <div>
-                        <span style={{ fontWeight: 600 }}>{c.username}</span>{' '}
-                        <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))' }}>({c.email})</span>
+                        <span className="font-semibold">{c.username}</span>{' '}
+                        <span className="text-xs text-muted-foreground">({c.email})</span>
                       </div>
                       <button
                         onClick={() => handleRemoveCollaborator(c._id)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--destructive))', padding: '0.25rem', borderRadius: '50%' }}
-                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.08)'}
-                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                        className="bg-transparent border-none cursor-pointer text-destructive p-1 rounded-full hover:bg-destructive/10 transition-colors"
                         title="Remove collaborator"
                       >
                         <Trash2 size={14} />

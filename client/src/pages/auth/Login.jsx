@@ -6,7 +6,7 @@ import Button from '../../components/common/Button';
 import { Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
-  const { login, user } = useAuth();
+  const { login, loginWithGoogle, user } = useAuth();
   const { addNotification } = useNotification();
   const navigate = useNavigate();
 
@@ -16,11 +16,54 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const handleGoogleCredentialResponse = async (response) => {
+    setLoading(true);
+    setError('');
+    try {
+      await loginWithGoogle(response.credential);
+      addNotification('Logged in with Google successfully!', 'success');
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Google Sign-in failed. Please try again.');
+      addNotification('Google Sign-in failed', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       navigate('/dashboard');
     }
   }, [user, navigate]);
+
+  useEffect(() => {
+    const initGoogle = () => {
+      if (window.google) {
+        window.google.accounts.id.initialize({
+          // Dev client ID (works out-of-the-box or can be overridden)
+          client_id: "704875322971-your-google-client-id.apps.googleusercontent.com",
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(
+          document.getElementById("google-signin-btn"),
+          { theme: "outline", size: "large", width: 336 }
+        );
+      }
+    };
+
+    if (window.google) {
+      initGoogle();
+    } else {
+      const interval = setInterval(() => {
+        if (window.google) {
+          initGoogle();
+          clearInterval(interval);
+        }
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,108 +86,53 @@ const Login = () => {
     }
   };
 
-  const pageStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh',
-    backgroundColor: 'hsl(var(--background))',
-    padding: '1rem'
-  };
-
-  const cardStyle = {
-    width: '100%',
-    maxWidth: '400px',
-    padding: '2.5rem 2rem',
-    borderRadius: 'var(--radius)',
-    backgroundColor: 'hsl(var(--card))',
-    border: '1px solid hsl(var(--border))',
-    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)'
-  };
-
-  const formGroupStyle = {
-    marginBottom: '1.25rem',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.375rem'
-  };
-
-  const labelStyle = {
-    fontSize: '0.8125rem',
-    fontWeight: 600,
-    color: 'hsl(var(--muted-foreground))'
-  };
-
-  const inputStyle = {
-    padding: '0.625rem 0.875rem',
-    borderRadius: 'var(--radius)',
-    border: '1px solid hsl(var(--border))',
-    backgroundColor: 'transparent',
-    color: 'hsl(var(--foreground))',
-    fontSize: '0.875rem',
-    outline: 'none',
-    width: '100%',
-    transition: 'border-color 0.2s'
-  };
-
   return (
-    <div style={pageStyle}>
-      <div style={cardStyle}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'hsl(var(--primary))', marginBottom: '0.5rem', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
-          <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>Sign in to manage your web resources</p>
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <div className="w-full max-w-[400px] p-10 bg-card border border-border rounded shadow-lg">
+        <div className="text-center mb-8">
+          <h2 className="text-[1.75rem] font-extrabold text-primary mb-2 tracking-tight">SmartBookmark</h2>
+          <p className="text-sm text-muted-foreground">Sign in to manage your web resources</p>
         </div>
 
         {error && (
-          <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius)', backgroundColor: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', fontSize: '0.8125rem', fontWeight: 500, marginBottom: '1.25rem' }}>
+          <div className="py-3 px-4 rounded bg-destructive/10 text-destructive text-[0.8125rem] font-medium mb-5">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={formGroupStyle}>
-            <label htmlFor="email" style={labelStyle}>Username or Email</label>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <label htmlFor="email" className="text-[0.8125rem] font-semibold text-muted-foreground">Username or Email</label>
             <input
               id="email"
               type="text"
-              style={inputStyle}
+              className="py-2.5 px-3.5 rounded border border-border bg-transparent text-foreground text-sm outline-none w-full transition-colors focus:border-primary"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="e.g. johndoe or john@example.com"
-              onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-              onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
             />
           </div>
 
-          <div style={formGroupStyle}>
-            <label htmlFor="password" style={labelStyle}>Password</label>
-            <div style={{ position: 'relative' }}>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <div className="flex justify-between items-center">
+              <label htmlFor="password" className="text-[0.8125rem] font-semibold text-muted-foreground">Password</label>
+              <Link to="/forgot-password" className="text-[0.75rem] text-primary font-semibold">
+                Forgot Password?
+              </Link>
+            </div>
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
-                style={{ ...inputStyle, paddingRight: '2.5rem' }}
+                className="py-2.5 pl-3.5 pr-10 rounded border border-border bg-transparent text-foreground text-sm outline-none w-full transition-colors focus:border-primary"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-                onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '10px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'hsl(var(--muted-foreground))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '0.25rem'
-                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer text-muted-foreground flex items-center p-1"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -154,11 +142,23 @@ const Login = () => {
           <Button type="submit" isLoading={loading} style={{ width: '100%', marginTop: '0.5rem' }}>
             Sign In
           </Button>
+
+          {/* Social Divider */}
+          <div className="flex items-center gap-2 my-5 text-muted-foreground text-[0.75rem]">
+            <div className="flex-1 h-[1px] bg-border"></div>
+            <span>OR</span>
+            <div className="flex-1 h-[1px] bg-border"></div>
+          </div>
+
+          {/* Google Sign-in Container */}
+          <div className="flex justify-center">
+            <div id="google-signin-btn" className="w-full flex justify-center"></div>
+          </div>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+        <div className="text-center mt-6 text-[0.8125rem] text-muted-foreground">
           Don't have an account?{' '}
-          <Link to="/register" style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
+          <Link to="/register" className="text-primary font-semibold">
             Sign Up
           </Link>
         </div>

@@ -248,36 +248,27 @@ const Bookmarks = () => {
       <div className="page-container">
         
         {/* Filters and sorting panel */}
-        <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="glass-panel p-5 mb-8 flex flex-col gap-4">
           {/* Keyword Search */}
-          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '0.75rem' }}>
-            <div style={{ flex: 1, position: 'relative' }}>
+          <form onSubmit={handleSearchSubmit} className="flex gap-3">
+            <div className="flex-1 relative">
               <input
                 type="text"
                 placeholder="Search private library..."
-                style={{
-                  width: '100%',
-                  padding: '0.5rem 1rem 0.5rem 2.25rem',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid hsl(var(--border))',
-                  backgroundColor: 'transparent',
-                  color: 'hsl(var(--foreground))',
-                  fontSize: '0.875rem',
-                  outline: 'none'
-                }}
+                className="w-full py-2 pl-9 pr-4 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <Search size={16} style={{ position: 'absolute', left: '10px', top: '10px', color: 'hsl(var(--muted-foreground))' }} />
+              <Search size={16} className="absolute left-2.5 top-[11px] text-muted-foreground" />
             </div>
             <Button type="submit" size="small">Filter</Button>
           </form>
 
           {/* Selector filters row */}
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="flex gap-3 flex-wrap items-center">
             {/* Category Select */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
@@ -289,7 +280,7 @@ const Bookmarks = () => {
 
             {/* Subcategory Select */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={selectedSubcategory}
               onChange={(e) => setSelectedSubcategory(e.target.value)}
             >
@@ -303,7 +294,7 @@ const Bookmarks = () => {
 
             {/* Pricing Select */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={selectedPricing}
               onChange={(e) => setSelectedPricing(e.target.value)}
             >
@@ -315,7 +306,7 @@ const Bookmarks = () => {
 
             {/* Tag Select */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value)}
             >
@@ -327,7 +318,7 @@ const Bookmarks = () => {
 
             {/* Favorite Filter */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={favoriteFilter}
               onChange={(e) => setFavoriteFilter(e.target.value)}
             >
@@ -338,7 +329,7 @@ const Bookmarks = () => {
 
             {/* Read/Unread Filter */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
               value={readFilter}
               onChange={(e) => setReadFilter(e.target.value)}
             >
@@ -349,7 +340,7 @@ const Bookmarks = () => {
 
             {/* Sort Filter */}
             <select
-              style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none', marginLeft: 'auto' }}
+              className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none sm:ml-auto focus:border-primary"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
@@ -364,11 +355,11 @@ const Bookmarks = () => {
 
         {/* Bookmarks Display List */}
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
+          <div className="flex justify-center p-16">
             <Spinner />
           </div>
         ) : bookmarks.length === 0 ? (
-          <div className="glass-panel" style={{ padding: '4rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
+          <div className="glass-panel p-16 text-center text-muted-foreground">
             No bookmarks found matching your criteria.
           </div>
         ) : (
@@ -376,107 +367,88 @@ const Bookmarks = () => {
             {bookmarks.map((b) => (
               <div
                 key={b._id}
-                className="glass-panel hover-card"
-                style={{
-                  padding: '1.25rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                  minHeight: '220px',
-                  borderTop: b.healthStatus === 'broken' ? '3px solid hsl(var(--destructive))' : '1px solid hsl(var(--border))'
-                }}
+                className={`glass-panel hover-card p-5 flex flex-col justify-between gap-4 min-h-[220px] ${
+                  b.healthStatus === 'broken' ? 'border-t-3 border-t-destructive' : 'border-t border-t-border'
+                }`}
               >
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 overflow-hidden">
                       <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                      <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
+                      <h4 className="text-sm font-bold truncate">{b.title}</h4>
                     </div>
                     
-                    <div style={{ display: 'flex', gap: '0.25rem' }}>
+                    <div className="flex gap-1">
                       {/* Star Button */}
                       <button
                         onClick={() => toggleFavorite(b)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: b.isFavorite ? 'hsl(38 92% 50%)' : 'hsl(var(--muted-foreground))', padding: '0.25rem' }}
+                        className={`bg-transparent border-none cursor-pointer p-1 transition-colors ${
+                          b.isFavorite ? 'text-amber-500' : 'text-muted-foreground hover:text-amber-500'
+                        }`}
                       >
                         <Star size={16} fill={b.isFavorite ? 'currentColor' : 'none'} />
                       </button>
                       {/* Read Button */}
                       <button
                         onClick={() => toggleReadStatus(b)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: b.isRead ? 'hsl(var(--success))' : 'hsl(var(--muted-foreground))', padding: '0.25rem' }}
+                        className={`bg-transparent border-none cursor-pointer p-1 transition-colors ${
+                          b.isRead ? 'text-success' : 'text-muted-foreground hover:text-success'
+                        }`}
                       >
                         <BookOpen size={16} />
                       </button>
                     </div>
                   </div>
 
-                  <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all', marginBottom: '0.5rem' }}>
+                  <p className="text-xs text-muted-foreground break-all mb-2">
                     {b.url}
                   </p>
 
                   {b.summary && (
-                    <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--primary))', fontWeight: 500, fontStyle: 'italic', marginBottom: '0.5rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    <p className="text-[0.8125rem] text-primary font-medium italic mb-2 line-clamp-2">
                       ✨ AI Summary: {b.summary}
                     </p>
                   )}
 
-                  <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.4em', marginBottom: '0.5rem' }}>
+                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2.4em] mb-2">
                     {b.description || 'No description added.'}
                   </p>
 
                   {b.subcategory && (
-                    <div style={{ marginBottom: '0.5rem' }}>
-                      <span style={{ fontSize: '10px', backgroundColor: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', padding: '0.125rem 0.375rem', borderRadius: '3px', fontWeight: 600, textTransform: 'capitalize' }}>
+                    <div className="mb-2">
+                      <span className="text-[10px] bg-muted text-muted-foreground py-0.5 px-1.5 rounded font-semibold capitalize">
                         {b.subcategory.replace('-', ' ')}
                       </span>
                     </div>
                   )}
 
                   {b.notes && (
-                    <div style={{ backgroundColor: 'hsl(var(--secondary))', padding: '0.5rem', borderRadius: '4px', fontSize: '0.75rem', color: 'hsl(var(--foreground))', borderLeft: '3px solid hsl(var(--primary))', marginBottom: '0.5rem' }}>
+                    <div className="bg-secondary p-2 rounded text-xs text-foreground border-l-3 border-l-primary mb-2">
                       <strong>Notes:</strong> {b.notes}
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid hsl(var(--border))', paddingTop: '0.75rem', marginTop: 'auto' }}>
-                  <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
-                    <span style={{ fontSize: '10px', backgroundColor: 'hsl(var(--secondary))', padding: '0.125rem 0.5rem', borderRadius: '4px', fontWeight: 600 }}>
+                <div className="flex justify-between items-center border-t border-border pt-3 mt-auto">
+                  <div className="flex gap-1 items-center">
+                    <span className="text-[10px] bg-secondary py-0.5 px-2 rounded font-semibold">
                       {b.category?.name || 'Other'}
                     </span>
                     {b.pricing && b.pricing !== 'unknown' && (
-                      <span style={{
-                        fontSize: '9px',
-                        backgroundColor: b.pricing === 'free' ? 'hsl(var(--success) / 0.15)' : b.pricing === 'paid' ? 'hsl(var(--destructive) / 0.15)' : 'hsl(var(--primary) / 0.15)',
-                        color: b.pricing === 'free' ? 'hsl(var(--success))' : b.pricing === 'paid' ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
-                        padding: '0.05rem 0.375rem',
-                        borderRadius: '3px',
-                        fontWeight: 700,
-                        textTransform: 'uppercase'
-                      }}>
+                      <span className={`text-[9px] py-0.5 px-1.5 rounded font-bold uppercase ${
+                        b.pricing === 'free' ? 'bg-success/15 text-success' : b.pricing === 'paid' ? 'bg-destructive/15 text-destructive' : 'bg-primary/15 text-primary'
+                      }`}>
                         {b.pricing}
                       </span>
                     )}
                   </div>
                   
-                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <div className="flex gap-2 items-center">
                     {/* Add to collection directly on the card */}
                     <select
                       onChange={(e) => handleAddToCollection(b._id, e.target.value)}
                       defaultValue=""
-                      style={{
-                        fontSize: '11px',
-                        padding: '0.25rem',
-                        borderRadius: '4px',
-                        border: '1px solid hsl(var(--border))',
-                        backgroundColor: 'hsl(var(--card))',
-                        color: 'hsl(var(--muted-foreground))',
-                        maxWidth: '120px',
-                        outline: 'none',
-                        cursor: 'pointer'
-                      }}
+                      className="text-[11px] p-1 rounded border border-border bg-card text-muted-foreground max-w-[120px] outline-none cursor-pointer focus:border-primary"
                     >
                       <option value="" disabled>Add to Folder...</option>
                       {collections.map((col) => (
@@ -484,13 +456,13 @@ const Bookmarks = () => {
                       ))}
                     </select>
 
-                    <button onClick={() => handleOpenEdit(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))', padding: '0.25rem' }}>
+                    <button onClick={() => handleOpenEdit(b)} className="bg-transparent border-none cursor-pointer text-muted-foreground p-1 hover:text-foreground transition-colors">
                       <Edit size={14} />
                     </button>
-                    <button onClick={() => handleDeleteBookmark(b._id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--destructive))', padding: '0.25rem' }}>
+                    <button onClick={() => handleDeleteBookmark(b._id)} className="bg-transparent border-none cursor-pointer text-destructive p-1 hover:text-red-600 transition-colors">
                       <Trash2 size={14} />
                     </button>
-                    <button onClick={() => trackVisitAndOpen(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--primary))', padding: '0.25rem' }}>
+                    <button onClick={() => trackVisitAndOpen(b)} className="bg-transparent border-none cursor-pointer text-primary p-1 hover:underline transition-colors">
                       <ExternalLink size={14} />
                     </button>
                   </div>
@@ -502,11 +474,11 @@ const Bookmarks = () => {
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2.5rem' }}>
+          <div className="flex justify-center items-center gap-4 mt-10">
             <Button variant="outline" size="small" disabled={page === 1} onClick={() => setPage((p) => Math.max(p - 1, 1))}>
               Previous
             </Button>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>Page {page} of {totalPages}</span>
+            <span className="text-sm font-semibold">Page {page} of {totalPages}</span>
             <Button variant="outline" size="small" disabled={page === totalPages} onClick={() => setPage((p) => Math.min(p + 1, totalPages))}>
               Next
             </Button>
@@ -515,33 +487,33 @@ const Bookmarks = () => {
 
         {/* Edit Modal */}
         <Modal isOpen={editOpen} onClose={() => setEditOpen(false)} title="Edit Bookmark">
-          <form onSubmit={handleSaveEdit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Title</label>
+          <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[0.8125rem] font-semibold text-muted-foreground">Title</label>
               <input
                 type="text"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 required
               />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Description</label>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[0.8125rem] font-semibold text-muted-foreground">Description</label>
               <textarea
                 rows={3}
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none', resize: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none resize-none focus:border-primary"
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Category</label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[0.8125rem] font-semibold text-muted-foreground">Category</label>
                 <select
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                   value={editCategory}
                   onChange={(e) => setEditCategory(e.target.value)}
                 >
@@ -551,22 +523,22 @@ const Bookmarks = () => {
                 </select>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Tags (comma-separated)</label>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[0.8125rem] font-semibold text-muted-foreground">Tags (comma-separated)</label>
                 <input
                   type="text"
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                   value={editTags}
                   onChange={(e) => setEditTags(e.target.value)}
                 />
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Personal Notes</label>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[0.8125rem] font-semibold text-muted-foreground">Personal Notes</label>
               <input
                 type="text"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={editNotes}
                 onChange={(e) => setEditNotes(e.target.value)}
               />

@@ -46,75 +46,48 @@ const ExportBookmarks = () => {
 
   return (
     <MainLayout>
-      <div className="page-container" style={{ maxWidth: '600px' }}>
-        <div className="glass-panel" style={{ padding: '2.5rem', textAlign: 'center' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '1rem' }}>Backup Bookmarks & Collections</h3>
-          <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', marginBottom: '2rem' }}>
+      <div className="page-container max-w-[600px]">
+        <div className="glass-panel p-10 text-center">
+          <h3 className="text-xl font-bold mb-4">Backup Bookmarks & Collections</h3>
+          <p className="text-sm text-muted-foreground mb-8">
             Download a backup of all your saved bookmarks, private notes, tags, and collections folder mapping.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
+          <div className="grid grid-cols-3 gap-4 mb-8">
             {/* HTML Selector */}
             <div
               onClick={() => setFormat('html')}
-              style={{
-                padding: '1.5rem 1rem',
-                borderRadius: 'var(--radius)',
-                border: `2px solid ${format === 'html' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                backgroundColor: format === 'html' ? 'hsl(var(--primary) / 0.05)' : 'transparent',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.5rem',
-                transition: 'all 0.2s'
-              }}
+              className={`p-6 rounded border-2 cursor-pointer flex flex-col items-center gap-2 transition-all duration-200 ${
+                format === 'html' ? 'border-primary bg-primary/5' : 'border-border bg-transparent'
+              }`}
             >
-              <FileCode size={28} style={{ color: format === 'html' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }} />
-              <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>HTML Export</span>
-              <span style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))' }}>Browser Importable</span>
+              <FileCode size={28} className={format === 'html' ? 'text-primary' : 'text-muted-foreground'} />
+              <span className="text-sm font-bold">HTML Export</span>
+              <span className="text-[10px] text-muted-foreground">Browser Importable</span>
             </div>
 
             {/* JSON Selector */}
             <div
               onClick={() => setFormat('json')}
-              style={{
-                padding: '1.5rem 1rem',
-                borderRadius: 'var(--radius)',
-                border: `2px solid ${format === 'json' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                backgroundColor: format === 'json' ? 'hsl(var(--primary) / 0.05)' : 'transparent',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.5rem',
-                transition: 'all 0.2s'
-              }}
+              className={`p-6 rounded border-2 cursor-pointer flex flex-col items-center gap-2 transition-all duration-200 ${
+                format === 'json' ? 'border-primary bg-primary/5' : 'border-border bg-transparent'
+              }`}
             >
-              <Database size={28} style={{ color: format === 'json' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }} />
-              <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>JSON Format</span>
-              <span style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))' }}>Raw Data File</span>
+              <Database size={28} className={format === 'json' ? 'text-primary' : 'text-muted-foreground'} />
+              <span className="text-sm font-bold">JSON Format</span>
+              <span className="text-[10px] text-muted-foreground">Raw Data File</span>
             </div>
 
             {/* CSV Selector */}
             <div
               onClick={() => setFormat('csv')}
-              style={{
-                padding: '1.5rem 1rem',
-                borderRadius: 'var(--radius)',
-                border: `2px solid ${format === 'csv' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                backgroundColor: format === 'csv' ? 'hsl(var(--primary) / 0.05)' : 'transparent',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.5rem',
-                transition: 'all 0.2s'
-              }}
+              className={`p-6 rounded border-2 cursor-pointer flex flex-col items-center gap-2 transition-all duration-200 ${
+                format === 'csv' ? 'border-primary bg-primary/5' : 'border-border bg-transparent'
+              }`}
             >
-              <Sheet size={28} style={{ color: format === 'csv' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }} />
-              <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>CSV Sheets</span>
-              <span style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))' }}>Excel Compatible</span>
+              <Sheet size={28} className={format === 'csv' ? 'text-primary' : 'text-muted-foreground'} />
+              <span className="text-sm font-bold">CSV Sheets</span>
+              <span className="text-[10px] text-muted-foreground">Excel Compatible</span>
             </div>
           </div>
 

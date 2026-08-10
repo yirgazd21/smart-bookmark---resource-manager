@@ -19,19 +19,13 @@ const LogoAvatar = ({ logo, title, size = 32 }) => {
     
     return (
       <div
+        className="inline-flex items-center justify-center font-bold text-white select-none shrink-0"
         style={{
           width: `${size}px`,
           height: `${size}px`,
-          borderRadius: size <= 16 ? '2px' : '4px',
-          backgroundColor: bgColor,
-          color: '#fff',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 'bold',
           fontSize: `${size * 0.5}px`,
-          userSelect: 'none',
-          flexShrink: 0
+          borderRadius: size <= 16 ? '2px' : '4px',
+          backgroundColor: bgColor
         }}
       >
         {firstChar}
@@ -43,14 +37,11 @@ const LogoAvatar = ({ logo, title, size = 32 }) => {
     <img
       src={logo}
       alt=""
+      className="object-contain bg-white border border-border shrink-0"
       style={{
         width: `${size}px`,
         height: `${size}px`,
-        borderRadius: size <= 16 ? '2px' : '4px',
-        objectFit: 'contain',
-        backgroundColor: '#fff',
-        border: '1px solid hsl(var(--border))',
-        flexShrink: 0
+        borderRadius: size <= 16 ? '2px' : '4px'
       }}
       onError={() => setImgError(true)}
     />

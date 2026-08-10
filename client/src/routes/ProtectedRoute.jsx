@@ -8,7 +8,7 @@ const ProtectedRoute = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: 'hsl(var(--background))' }}>
+      <div className="flex justify-center items-center h-screen bg-background">
         <Spinner />
       </div>
     );
@@ -22,7 +22,7 @@ export const AdminRoute = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: 'hsl(var(--background))' }}>
+      <div className="flex justify-center items-center h-screen bg-background">
         <Spinner />
       </div>
     );

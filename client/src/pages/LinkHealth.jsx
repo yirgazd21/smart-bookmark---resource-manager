@@ -95,63 +95,63 @@ const LinkHealth = () => {
 
   return (
     <MainLayout>
-      <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      <div className="page-container flex flex-col gap-8">
         
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
+          <div className="flex justify-center p-16">
             <Spinner />
           </div>
         ) : (
           <>
             {/* Health Overview Summary Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <div className="p-3 rounded-full bg-primary/10 text-primary">
                   <Activity size={24} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', fontWeight: 600, textTransform: 'uppercase' }}>Scan Progress</h4>
-                  <p style={{ fontSize: '1.5rem', fontWeight: 800 }}>{totalBookmarks} Links</p>
+                  <h4 className="text-xs text-muted-foreground font-semibold uppercase">Scan Progress</h4>
+                  <p className="text-2xl font-extrabold">{totalBookmarks} Links</p>
                 </div>
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(var(--success) / 0.1)', color: 'hsl(var(--success))' }}>
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <div className="p-3 rounded-full bg-success/10 text-success">
                   <ShieldCheck size={24} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', fontWeight: 600, textTransform: 'uppercase' }}>Healthy Links</h4>
-                  <p style={{ fontSize: '1.5rem', fontWeight: 800 }}>{workingCount} Online</p>
+                  <h4 className="text-xs text-muted-foreground font-semibold uppercase">Healthy Links</h4>
+                  <p className="text-2xl font-extrabold">{workingCount} Online</p>
                 </div>
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: deadCount > 0 ? 'hsl(var(--destructive) / 0.1)' : 'hsl(var(--success) / 0.1)', color: deadCount > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--success))' }}>
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <div className={`p-3 rounded-full ${deadCount > 0 ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}`}>
                   <HeartCrack size={24} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', fontWeight: 600, textTransform: 'uppercase' }}>Dead Links</h4>
-                  <p style={{ fontSize: '1.5rem', fontWeight: 800, color: deadCount > 0 ? 'hsl(var(--destructive))' : 'inherit' }}>{deadCount} Offline</p>
+                  <h4 className="text-xs text-muted-foreground font-semibold uppercase">Dead Links</h4>
+                  <p className={`text-2xl font-extrabold ${deadCount > 0 ? 'text-destructive' : ''}`}>{deadCount} Offline</p>
                 </div>
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: healthPercentage > 80 ? 'hsl(var(--success) / 0.1)' : 'hsl(var(--warning) / 0.1)', color: healthPercentage > 80 ? 'hsl(var(--success))' : 'hsl(var(--warning))' }}>
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <div className={`p-3 rounded-full ${healthPercentage > 80 ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}>
                   <ShieldAlert size={24} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', fontWeight: 600, textTransform: 'uppercase' }}>Library Health</h4>
-                  <p style={{ fontSize: '1.5rem', fontWeight: 800 }}>{healthPercentage}%</p>
+                  <h4 className="text-xs text-muted-foreground font-semibold uppercase">Library Health</h4>
+                  <p className="text-2xl font-extrabold">{healthPercentage}%</p>
                 </div>
               </div>
             </div>
 
             {/* Quick clean and lists block */}
-            <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="glass-panel p-8 flex flex-col gap-6">
+              <div className="flex justify-between items-center flex-wrap gap-4">
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Offline & Broken Links Scanning</h3>
-                  <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>
+                  <h3 className="text-xl font-extrabold">Offline & Broken Links Scanning</h3>
+                  <p className="text-sm text-muted-foreground">
                     These bookmarks are currently returning errors (e.g. 404, 500, or DNS timeout) during background pings.
                   </p>
                 </div>
@@ -169,52 +169,32 @@ const LinkHealth = () => {
               </div>
 
               {deadCount === 0 ? (
-                <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'hsl(var(--muted-foreground))', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
-                  <ShieldCheck size={48} style={{ color: 'hsl(var(--success))' }} />
-                  <p style={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}>All links are healthy!</p>
-                  <p style={{ fontSize: '0.8125rem' }}>No offline or broken bookmarks detected in your library.</p>
+                <div className="text-center py-12 px-4 text-muted-foreground flex flex-col items-center gap-3">
+                  <ShieldCheck size={48} className="text-success" />
+                  <p className="font-semibold text-foreground">All links are healthy!</p>
+                  <p className="text-[0.8125rem]">No offline or broken bookmarks detected in your library.</p>
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem', marginTop: '0.5rem' }}>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 mt-2">
                   {brokenLinks.map((b) => (
                     <div
                       key={b._id}
-                      style={{
-                        padding: '1rem',
-                        borderRadius: 'var(--radius)',
-                        border: '1px solid hsl(var(--border))',
-                        backgroundColor: 'hsl(var(--card) / 0.3)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        gap: '1rem'
-                      }}
+                      className="p-4 rounded border border-border bg-card/30 flex flex-col justify-between gap-4"
                     >
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', overflow: 'hidden' }}>
+                        <div className="flex items-center gap-2 mb-2 overflow-hidden">
                           <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                          <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
+                          <h4 className="text-sm font-bold truncate">{b.title}</h4>
                         </div>
-                        <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', marginBottom: '0.75rem' }}>{b.url}</p>
+                        <p className="text-xs text-muted-foreground truncate mb-3">{b.url}</p>
                         
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.25rem',
-                          fontSize: '10px',
-                          backgroundColor: 'hsl(var(--destructive) / 0.12)',
-                          color: 'hsl(var(--destructive))',
-                          padding: '0.125rem 0.5rem',
-                          borderRadius: '4px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase'
-                        }}>
+                        <span className="inline-flex items-center gap-1 text-[10px] bg-destructive/10 text-destructive py-0.5 px-2 rounded font-bold uppercase">
                           <AlertTriangle size={10} />
                           Offline / Link Broken
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <div className="flex gap-2">
                         <Button
                           variant="destructive"
                           size="small"
@@ -228,17 +208,7 @@ const LinkHealth = () => {
                           href={b.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: 'var(--radius)',
-                            border: '1px solid hsl(var(--border))',
-                            padding: '0.375rem 0.5rem',
-                            color: 'hsl(var(--foreground))',
-                            backgroundColor: 'hsl(var(--secondary))',
-                            fontSize: '0.75rem'
-                          }}
+                          className="inline-flex items-center justify-center rounded border border-border py-1.5 px-2 text-foreground bg-secondary text-xs hover:bg-secondary/80 transition-colors"
                         >
                           <ExternalLink size={12} />
                         </a>

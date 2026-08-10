@@ -20,17 +20,17 @@ export const NotificationProvider = ({ children }) => {
   }, []);
 
   // UI Toast Styling helpers
-  const getToastColors = (type) => {
+  const getToastClasses = (type) => {
     switch (type) {
       case 'success':
-        return { background: 'hsl(142.1 76.2% 36.3%)', color: '#fff' };
+        return 'bg-success text-success-foreground';
       case 'error':
-        return { background: 'hsl(0 84.2% 60.2%)', color: '#fff' };
+        return 'bg-destructive text-white';
       case 'warning':
-        return { background: 'hsl(38 92% 50%)', color: '#fff' };
+        return 'bg-warning text-white';
       case 'info':
       default:
-        return { background: 'hsl(221.2 83.2% 53.3%)', color: '#fff' };
+        return 'bg-primary text-white';
     }
   };
 
@@ -39,12 +39,11 @@ export const NotificationProvider = ({ children }) => {
       {children}
       <div className="toast-container">
         {toasts.map((toast) => {
-          const colors = getToastColors(toast.type);
+          const bgClass = getToastClasses(toast.type);
           return (
             <div
               key={toast.id}
-              className="toast"
-              style={{ backgroundColor: colors.background, color: colors.color }}
+              className={`toast cursor-pointer transition-opacity ${bgClass}`}
               onClick={() => removeNotification(toast.id)}
             >
               <span>{toast.message}</span>

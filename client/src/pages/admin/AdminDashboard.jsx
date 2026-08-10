@@ -266,7 +266,7 @@ const AdminDashboard = () => {
   if (loading) {
     return (
       <MainLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
+        <div className="flex justify-center items-center flex-1">
           <Spinner />
         </div>
       </MainLayout>
@@ -280,22 +280,14 @@ const AdminDashboard = () => {
       <div className="page-container">
         
         {/* Admin Tabs */}
-        <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid hsl(var(--border))', paddingBottom: '0.75rem', marginBottom: '2rem' }}>
+        <div className="flex gap-2 border-b border-border pb-3 mb-8">
           {['stats', 'resources', 'categories', 'users'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: '0.5rem 1rem',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                borderBottom: activeTab === tab ? '2px solid hsl(var(--primary))' : 'none',
-                color: activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                textTransform: 'capitalize'
-              }}
+              className={`bg-transparent border-none py-2 px-4 text-sm font-semibold cursor-pointer border-b-2 capitalize transition-colors ${
+                activeTab === tab ? 'border-b-primary text-primary' : 'border-b-transparent text-muted-foreground hover:text-foreground'
+              }`}
             >
               {tab}
             </button>
@@ -304,55 +296,55 @@ const AdminDashboard = () => {
 
         {/* View Switching */}
         {activeTab === 'stats' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <div className="flex flex-col gap-8">
             {/* Stat Counters Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <Users size={24} style={{ color: 'hsl(var(--primary))' }} />
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-6">
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <Users size={24} className="text-primary" />
                 <div>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Total Users</p>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{statsObj.totalUsers}</h3>
+                  <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
+                  <h3 className="text-2xl font-extrabold">{statsObj.totalUsers}</h3>
                 </div>
               </div>
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <Bookmark size={24} style={{ color: 'hsl(var(--primary))' }} />
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <Bookmark size={24} className="text-primary" />
                 <div>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Total Bookmarks</p>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{statsObj.totalBookmarks}</h3>
+                  <p className="text-xs font-semibold text-muted-foreground">Total Bookmarks</p>
+                  <h3 className="text-2xl font-extrabold">{statsObj.totalBookmarks}</h3>
                 </div>
               </div>
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <FolderOpen size={24} style={{ color: 'hsl(var(--primary))' }} />
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <FolderOpen size={24} className="text-primary" />
                 <div>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Platform Resources</p>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{statsObj.totalResources}</h3>
+                  <p className="text-xs font-semibold text-muted-foreground">Platform Resources</p>
+                  <h3 className="text-2xl font-extrabold">{statsObj.totalResources}</h3>
                 </div>
               </div>
-              <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <Globe size={24} style={{ color: 'hsl(var(--success))' }} />
+              <div className="glass-panel p-6 flex items-center gap-4">
+                <Globe size={24} className="text-success" />
                 <div>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Public Collections</p>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{statsObj.publicCollections}</h3>
+                  <p className="text-xs font-semibold text-muted-foreground">Public Collections</p>
+                  <h3 className="text-2xl font-extrabold">{statsObj.publicCollections}</h3>
                 </div>
               </div>
             </div>
 
             {/* Recent Audit Logs */}
-            <div className="glass-panel" style={{ padding: '1.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Recent Platform Activity Audit</h3>
+            <div className="glass-panel p-6">
+              <h3 className="text-base font-bold mb-4">Recent Platform Activity Audit</h3>
               {(!data?.recentActivity || data.recentActivity.length === 0) ? (
-                <div style={{ padding: '1.5rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>No audit logs recorded yet.</div>
+                <div className="p-6 text-center text-muted-foreground">No audit logs recorded yet.</div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div className="flex flex-col gap-2">
                   {data.recentActivity.map((log) => (
-                    <div key={log._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid hsl(var(--border))', fontSize: '0.8125rem' }}>
+                    <div key={log._id} className="flex justify-between py-2 px-3 rounded border border-border text-[0.8125rem]">
                       <div>
                         <strong>{log.userId?.username || 'System'}</strong>: {log.action}
-                        <span style={{ marginLeft: '0.5rem', color: 'hsl(var(--muted-foreground))', fontSize: '11px' }}>
+                        <span className="ml-2 text-muted-foreground text-[11px]">
                           ({JSON.stringify(log.details)})
                         </span>
                       </div>
-                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>{new Date(log.createdAt).toLocaleTimeString()}</span>
+                      <span className="text-muted-foreground">{new Date(log.createdAt).toLocaleTimeString()}</span>
                     </div>
                   ))}
                 </div>
@@ -363,50 +355,48 @@ const AdminDashboard = () => {
 
         {/* Resources Management Section */}
         {activeTab === 'resources' && (
-          <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Platform Resources ({resources.length})</h3>
+          <div className="glass-panel p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-base font-bold">Platform Resources ({resources.length})</h3>
               <Button size="small" onClick={handleOpenCreateResource}>
                 <Plus size={16} /> Add Global Resource
               </Button>
             </div>
             
-            <div style={{ overflowX: 'auto', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem', textAlign: 'left' }}>
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full border-collapse text-[0.8125rem] text-left">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', fontWeight: 600 }}>
-                    <th style={{ padding: '0.75rem 1rem' }}>Title</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>URL</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Category</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Saves</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Status</th>
-                    <th style={{ padding: '0.75rem 1rem', width: '100px' }}>Actions</th>
+                  <tr className="border-b border-border bg-secondary font-semibold">
+                    <th className="py-3 px-4">Title</th>
+                    <th className="py-3 px-4">URL</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Saves</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 w-[100px]">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {resources.map((res) => (
-                    <tr key={res._id} style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <tr key={res._id} className="border-b border-border hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-semibold">
+                        <span className="flex items-center gap-2">
                           <LogoAvatar logo={res.logo} title={res.title} size={16} />
                           {res.title}
                           {res.featured && <Star size={12} fill="hsl(38 92% 50%)" color="hsl(38 92% 50%)" />}
                         </span>
                       </td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'hsl(var(--muted-foreground))' }}>{res.url}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>{res.category?.name || 'Other'}</td>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 'bold' }}>{res.saveCount || 0}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        <span style={{
-                          backgroundColor: res.status === 'ACTIVE' ? 'hsl(var(--success) / 0.1)' : 'hsl(var(--muted))',
-                          color: res.status === 'ACTIVE' ? 'hsl(var(--success))' : 'hsl(var(--muted-foreground))',
-                          fontSize: '10px', padding: '0.125rem 0.375rem', borderRadius: '4px', fontWeight: 700
-                        }}>{res.status}</span>
+                      <td className="py-3 px-4 text-muted-foreground">{res.url}</td>
+                      <td className="py-3 px-4">{res.category?.name || 'Other'}</td>
+                      <td className="py-3 px-4 font-bold">{res.saveCount || 0}</td>
+                      <td className="py-3 px-4">
+                        <span className={`text-[10px] py-0.5 px-1.5 rounded font-bold ${
+                          res.status === 'ACTIVE' ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'
+                        }`}>{res.status}</span>
                       </td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <button onClick={() => handleOpenEditResource(res)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))' }}><Edit size={14} /></button>
-                          <button onClick={() => handleDeleteResource(res._id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--destructive))' }}><Trash2 size={14} /></button>
+                      <td className="py-3 px-4">
+                        <div className="flex gap-2">
+                          <button onClick={() => handleOpenEditResource(res)} className="bg-transparent border-none cursor-pointer text-muted-foreground hover:text-foreground transition-colors"><Edit size={14} /></button>
+                          <button onClick={() => handleDeleteResource(res._id)} className="bg-transparent border-none cursor-pointer text-destructive hover:text-red-600 transition-colors"><Trash2 size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -419,40 +409,40 @@ const AdminDashboard = () => {
 
         {/* Categories Section */}
         {activeTab === 'categories' && (
-          <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Global Categories ({categories.length})</h3>
+          <div className="glass-panel p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-base font-bold">Global Categories ({categories.length})</h3>
               <Button size="small" onClick={handleOpenCreateCategory}>
                 <Plus size={16} /> Add Category
               </Button>
             </div>
             
-            <div style={{ overflowX: 'auto', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem', textAlign: 'left' }}>
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full border-collapse text-[0.8125rem] text-left">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', fontWeight: 600 }}>
-                    <th style={{ padding: '0.75rem 1rem' }}>Icon</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Name</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Slug</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Description</th>
-                    <th style={{ padding: '0.75rem 1rem', width: '100px' }}>Actions</th>
+                  <tr className="border-b border-border bg-secondary font-semibold">
+                    <th className="py-3 px-4">Icon</th>
+                    <th className="py-3 px-4">Name</th>
+                    <th className="py-3 px-4">Slug</th>
+                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4 w-[100px]">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {categories.map((cat) => (
-                    <tr key={cat._id} style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-                      <td style={{ padding: '0.75rem 1rem', color: 'hsl(var(--primary))', fontWeight: 'bold' }}>{cat.icon || 'Bookmark'}</td>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>{cat.name}</td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'hsl(var(--muted-foreground))' }}>{cat.slug}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>{cat.description || 'No description.'}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
+                    <tr key={cat._id} className="border-b border-border hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 text-primary font-bold">{cat.icon || 'Bookmark'}</td>
+                      <td className="py-3 px-4 font-semibold">{cat.name}</td>
+                      <td className="py-3 px-4 text-muted-foreground">{cat.slug}</td>
+                      <td className="py-3 px-4">{cat.description || 'No description.'}</td>
+                      <td className="py-3 px-4">
                         {cat.slug !== 'other' ? (
-                          <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button onClick={() => handleOpenEditCategory(cat)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))' }}><Edit size={14} /></button>
-                            <button onClick={() => handleDeleteCategory(cat._id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--destructive))' }}><Trash2 size={14} /></button>
+                          <div className="flex gap-2">
+                            <button onClick={() => handleOpenEditCategory(cat)} className="bg-transparent border-none cursor-pointer text-muted-foreground hover:text-foreground transition-colors"><Edit size={14} /></button>
+                            <button onClick={() => handleDeleteCategory(cat._id)} className="bg-transparent border-none cursor-pointer text-destructive hover:text-red-600 transition-colors"><Trash2 size={14} /></button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}>Protected</span>
+                          <span className="text-[10px] text-muted-foreground italic">Protected</span>
                         )}
                       </td>
                     </tr>
@@ -465,24 +455,24 @@ const AdminDashboard = () => {
 
         {/* Users Section */}
         {activeTab === 'users' && (
-          <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Platform User Accounts ({usersList.length})</h3>
+          <div className="glass-panel p-6">
+            <h3 className="text-base font-bold mb-4">Platform User Accounts ({usersList.length})</h3>
             
-            <div style={{ overflowX: 'auto', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem', textAlign: 'left' }}>
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full border-collapse text-[0.8125rem] text-left">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', fontWeight: 600 }}>
-                    <th style={{ padding: '0.75rem 1rem' }}>Username</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Email</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Joined Date</th>
+                  <tr className="border-b border-border bg-secondary font-semibold">
+                    <th className="py-3 px-4">Username</th>
+                    <th className="py-3 px-4">Email</th>
+                    <th className="py-3 px-4">Joined Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   {usersList.map((usr) => (
-                    <tr key={usr._id} style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>{usr.username}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>{usr.email}</td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'hsl(var(--muted-foreground))' }}>{new Date(usr.createdAt).toLocaleDateString()}</td>
+                    <tr key={usr._id} className="border-b border-border hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-semibold">{usr.username}</td>
+                      <td className="py-3 px-4">{usr.email}</td>
+                      <td className="py-3 px-4 text-muted-foreground">{new Date(usr.createdAt).toLocaleDateString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -493,34 +483,34 @@ const AdminDashboard = () => {
 
         {/* Categories Modal */}
         <Modal isOpen={categoryModalOpen} onClose={() => setCategoryModalOpen(false)} title={activeCat ? 'Edit Category' : 'Create Global Category'}>
-          <form onSubmit={handleSaveCategory} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Category Name</label>
+          <form onSubmit={handleSaveCategory} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Category Name</label>
               <input
                 type="text"
                 placeholder="e.g. Developer Tools"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={catName}
                 onChange={(e) => setCatName(e.target.value)}
                 required
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Description</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Description</label>
               <textarea
                 rows={2}
                 placeholder="Briefly describe topic contents..."
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none', resize: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none resize-none focus:border-primary"
                 value={catDescription}
                 onChange={(e) => setCatDescription(e.target.value)}
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Icon Identifier (Lucide Icon name)</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Icon Identifier (Lucide Icon name)</label>
               <input
                 type="text"
                 placeholder="e.g. Code, Palette, graduaction-cap"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={catIcon}
                 onChange={(e) => setCatIcon(e.target.value)}
               />
@@ -531,45 +521,45 @@ const AdminDashboard = () => {
 
         {/* Platform Resource Modal */}
         <Modal isOpen={resourceModalOpen} onClose={() => setResourceModalOpen(false)} title={activeRes ? 'Edit Platform Resource' : 'Add Platform Resource'}>
-          <form onSubmit={handleSaveResource} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Title</label>
+          <form onSubmit={handleSaveResource} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Title</label>
               <input
                 type="text"
                 placeholder="e.g. freeCodeCamp"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={resTitle}
                 onChange={(e) => setResTitle(e.target.value)}
                 required
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Website URL</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Website URL</label>
               <input
                 type="text"
                 placeholder="https://freecodecamp.org"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={resUrl}
                 onChange={(e) => setResUrl(e.target.value)}
                 required
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Description</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Description</label>
               <textarea
                 rows={3}
                 placeholder="Briefly describe platform resource..."
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none', resize: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none resize-none focus:border-primary"
                 value={resDescription}
                 onChange={(e) => setResDescription(e.target.value)}
               />
             </div>
             
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Category</label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Category</label>
                 <select
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                   value={resCategory}
                   onChange={(e) => setResCategory(e.target.value)}
                 >
@@ -579,10 +569,10 @@ const AdminDashboard = () => {
                 </select>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Status</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Status</label>
                 <select
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                   value={resStatus}
                   onChange={(e) => setResStatus(e.target.value)}
                 >
@@ -593,39 +583,39 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Favicon URL</label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Favicon URL</label>
                 <input
                   type="text"
                   placeholder="https://example.com/favicon.ico"
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                   value={resLogo}
                   onChange={(e) => setResLogo(e.target.value)}
                 />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Thumbnail URL</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Thumbnail URL</label>
                 <input
                   type="text"
                   placeholder="https://example.com/thumb.jpg"
-                  style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', outline: 'none' }}
+                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                   value={resThumbnail}
                   onChange={(e) => setResThumbnail(e.target.value)}
                 />
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="resFeatured"
                 checked={resFeatured}
                 onChange={(e) => setResFeatured(e.target.checked)}
-                style={{ cursor: 'pointer' }}
+                className="cursor-pointer"
               />
-              <label htmlFor="resFeatured" style={{ fontSize: '0.875rem', fontWeight: 500, cursor: 'pointer' }}>
+              <label htmlFor="resFeatured" className="text-sm font-medium cursor-pointer">
                 Feature this resource on discovery explore pages
               </label>
             </div>

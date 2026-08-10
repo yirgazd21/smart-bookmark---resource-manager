@@ -34,40 +34,10 @@ const SharedCollection = () => {
     fetchSharedCollection();
   }, [identifier]);
 
-  const pageStyle = {
-    minHeight: '100vh',
-    backgroundColor: 'hsl(var(--background))',
-    color: 'hsl(var(--foreground))',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    padding: '2rem 1rem'
-  };
-
-  const containerStyle = {
-    width: '100%',
-    maxWidth: '800px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2rem'
-  };
-
-  const headerPanelStyle = {
-    padding: '2rem',
-    borderRadius: 'var(--radius)',
-    backgroundColor: 'hsl(var(--card))',
-    border: '1px solid hsl(var(--border))',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75rem',
-    textAlign: 'center',
-    boxShadow: '0 4px 20px rgba(0,0,0,0.02)'
-  };
-
   if (loading) {
     return (
-      <div style={pageStyle}>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center py-8 px-4">
+        <div className="flex justify-center items-center flex-1">
           <Spinner />
         </div>
       </div>
@@ -76,12 +46,12 @@ const SharedCollection = () => {
 
   if (error) {
     return (
-      <div style={pageStyle}>
-        <div style={headerPanelStyle}>
-          <Globe size={48} style={{ color: 'hsl(var(--destructive))', alignSelf: 'center' }} />
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Shared Collection Unavailable</h2>
-          <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>{error}</p>
-          <Link to="/login" style={{ color: 'hsl(var(--primary))', fontWeight: 600, fontSize: '0.875rem', marginTop: '0.5rem' }}>
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center py-8 px-4">
+        <div className="p-8 rounded bg-card border border-border flex flex-col gap-3 text-center shadow-sm">
+          <Globe size={48} className="text-destructive self-center" />
+          <h2 className="text-xl font-extrabold">Shared Collection Unavailable</h2>
+          <p className="text-muted-foreground text-sm">{error}</p>
+          <Link to="/login" className="text-primary font-semibold text-sm mt-2">
             Go to SmartBookmark
           </Link>
         </div>
@@ -90,48 +60,38 @@ const SharedCollection = () => {
   }
 
   return (
-    <div style={pageStyle}>
-      <div style={containerStyle}>
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center py-8 px-4">
+      <div className="w-full max-w-[800px] flex flex-col gap-8">
         
         {/* Header Block */}
-        <div style={headerPanelStyle}>
-          <div style={{ padding: '0.5rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', alignSelf: 'center', display: 'flex' }}>
+        <div className="p-8 rounded bg-card border border-border flex flex-col gap-3 text-center shadow-sm">
+          <div className="p-2 rounded-full bg-primary/10 text-primary self-center flex">
             <FolderHeart size={36} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{collection.name}</h2>
-            <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', marginTop: '0.25rem' }}>{collection.description || 'No description added.'}</p>
+            <h2 className="text-2xl font-extrabold">{collection.name}</h2>
+            <p className="text-sm text-muted-foreground mt-1">{collection.description || 'No description added.'}</p>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', borderTop: '1px solid hsl(var(--border))', paddingTop: '0.75rem', marginTop: '0.5rem' }}>
-            Curated by <strong style={{ color: 'hsl(var(--foreground))' }}>@{collection.creator}</strong> • {collection.bookmarks?.length || 0} bookmarks
+          <div className="text-xs text-muted-foreground border-t border-border pt-3 mt-2">
+            Curated by <strong className="text-foreground">@{collection.creator}</strong> • {collection.bookmarks?.length || 0} bookmarks
           </div>
         </div>
 
         {/* Bookmarks list */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="flex flex-col gap-4">
           {collection.bookmarks.map((b, idx) => (
             <div
               key={idx}
-              className="glass-panel"
-              style={{
-                padding: '1.25rem',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '1rem',
-                borderRadius: 'var(--radius)',
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))'
-              }}
+              className="glass-panel p-5 flex justify-between items-center gap-4 rounded border border-border bg-card"
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div className="flex flex-col gap-1 overflow-hidden">
+                <div className="flex items-center gap-2">
                   <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                  <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h3>
+                  <h3 className="text-[0.9375rem] font-bold truncate">{b.title}</h3>
                 </div>
-                <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all' }}>{b.url}</span>
+                <span className="text-xs text-muted-foreground break-all">{b.url}</span>
                 {b.description && (
-                  <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', marginTop: '0.25rem' }}>{b.description}</p>
+                  <p className="text-[0.8125rem] text-muted-foreground mt-1">{b.description}</p>
                 )}
               </div>
 
@@ -139,16 +99,7 @@ const SharedCollection = () => {
                 href={b.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  padding: '0.5rem',
-                  borderRadius: 'var(--radius)',
-                  backgroundColor: 'hsl(var(--secondary))',
-                  color: 'hsl(var(--primary))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: '1px solid hsl(var(--border))'
-                }}
+                className="p-2 rounded bg-secondary text-primary flex items-center justify-center border border-border hover:bg-secondary/80 transition-colors"
               >
                 <ExternalLink size={16} />
               </a>
@@ -157,9 +108,9 @@ const SharedCollection = () => {
         </div>
 
         {/* Footer */}
-        <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+        <div className="text-center mt-8 text-[0.8125rem] text-muted-foreground">
           Powered by{' '}
-          <Link to="/login" style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
+          <Link to="/login" className="text-primary font-semibold">
             SmartBookmark
           </Link>
         </div>

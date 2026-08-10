@@ -157,32 +157,12 @@ const MainLayout = ({ children }) => {
     <div className="app-container" style={{ '--sidebar-dynamic-width': currentSidebarWidth }}>
       {/* Sidebar Panel */}
       <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-        <div style={{
-          padding: '1.5rem 1rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: sidebarCollapsed ? 'center' : 'space-between',
-          borderBottom: '1px solid hsl(var(--border))',
-          height: 'var(--navbar-height)'
-        }}>
+        <div className={`py-6 px-4 flex items-center border-b border-border h-[var(--navbar-height)] ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
           {sidebarCollapsed ? (
             <button
               onClick={() => { setSidebarCollapsed(false); setTopicsFocused(true); }}
               title="Expand Sidebar"
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: 'hsl(var(--primary) / 0.1)',
-                color: 'hsl(var(--primary))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 800,
-                fontSize: '1rem',
-                border: 'none',
-                cursor: 'pointer'
-              }}
+              className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center font-extrabold text-base border-none cursor-pointer"
             >
               SB
             </button>
@@ -192,24 +172,13 @@ const MainLayout = ({ children }) => {
                 <button
                   onClick={() => setTopicsFocused(false)}
                   title="Back to main menu"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: 'hsl(var(--primary))',
-                    fontSize: '1.125rem',
-                    fontWeight: 800,
-                    padding: 0
-                  }}
+                  className="flex items-center gap-2 bg-transparent border-none cursor-pointer text-primary text-lg font-extrabold p-0"
                 >
                   <ChevronLeft size={20} />
                   <span>Explore Topics</span>
                 </button>
               ) : (
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+                <h2 className="text-xl font-extrabold text-primary tracking-tight">SmartBookmark</h2>
               )}
               
               <button
@@ -221,34 +190,21 @@ const MainLayout = ({ children }) => {
                   }
                 }}
                 title={topicsFocused ? "Back to main menu" : "Collapse Sidebar"}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'hsl(var(--muted-foreground))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0.375rem',
-                  borderRadius: '50%'
-                }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                className="bg-transparent border-none cursor-pointer text-muted-foreground flex items-center justify-center p-1.5 rounded-full hover:bg-secondary transition-colors"
               >
                 {topicsFocused ? <ChevronLeft size={18} /> : <Menu size={18} />}
               </button>
             </>
           )}
           <button
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--foreground))' }}
-            className="mobile-close-btn"
+            className="mobile-close-btn hidden bg-transparent border-none cursor-pointer text-foreground"
             onClick={() => setMobileMenuOpen(false)}
           >
             <X size={20} />
           </button>
         </div>
         
-        <nav ref={navRef} style={{ padding: '1rem 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, overflowY: 'auto' }}>
+        <nav ref={navRef} className="py-4 px-2 flex flex-col gap-1 flex-1 overflow-y-auto">
           {!topicsFocused && navLinks.map((link) => {
             const LinkIcon = link.icon;
             const isActive = location.pathname === link.path || (link.path !== '/dashboard' && location.pathname.startsWith(link.path));
@@ -258,33 +214,13 @@ const MainLayout = ({ children }) => {
                 to={link.path}
                 title={sidebarCollapsed ? link.name : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-                  gap: sidebarCollapsed ? '0' : '0.75rem',
-                  padding: '0.75rem',
-                  borderRadius: 'var(--radius)',
-                  fontSize: '0.875rem',
-                  fontWeight: isActive ? 600 : 500,
-                  backgroundColor: isActive ? 'hsl(var(--primary) / 0.1)' : 'transparent',
-                  color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                  transition: 'all 0.2s'
-                }}
-                onMouseOver={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
-                    e.currentTarget.style.color = 'hsl(var(--foreground))';
-                  }
-                }}
-                onMouseOut={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-                  }
-                }}
+                className={`flex items-center p-3 rounded text-sm transition-all ${
+                  sidebarCollapsed ? 'justify-center gap-0' : 'justify-start gap-3'
+                } ${
+                  isActive ? 'font-semibold bg-primary/10 text-primary' : 'font-medium bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground'
+                }`}
               >
-                <LinkIcon size={18} style={{ flexShrink: 0 }} />
+                <LinkIcon size={18} className="shrink-0" />
                 {!sidebarCollapsed && <span>{link.name}</span>}
               </Link>
             );
@@ -296,25 +232,7 @@ const MainLayout = ({ children }) => {
               {!topicsFocused && !sidebarCollapsed && (
                 <button
                   onClick={handleExploreTopicsClick}
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 'bold',
-                    textTransform: 'uppercase',
-                    color: 'hsl(var(--muted-foreground))',
-                    padding: '1.25rem 1.0625rem 0.5rem 1.0625rem',
-                    borderTop: '1px solid hsl(var(--border) / 0.5)',
-                    marginTop: '0.5rem',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    width: '100%',
-                    display: 'block',
-                    outline: 'none',
-                    transition: 'color 0.2s'
-                  }}
-                  onMouseOver={(e) => e.currentTarget.style.color = 'hsl(var(--primary))'}
-                  onMouseOut={(e) => e.currentTarget.style.color = 'hsl(var(--muted-foreground))'}
+                  className="text-[10px] font-bold uppercase text-muted-foreground py-2.5 px-4.5 border-t border-t-border/50 mt-2 bg-transparent border-none cursor-pointer text-left w-full block outline-none transition-colors hover:text-primary"
                 >
                   Explore Topics
                 </button>
@@ -323,26 +241,7 @@ const MainLayout = ({ children }) => {
               {topicsFocused && !sidebarCollapsed && (
                 <button
                   onClick={() => setTopicsFocused(false)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    padding: '0.625rem 0.75rem',
-                    borderRadius: 'var(--radius)',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    color: 'hsl(var(--primary))',
-                    backgroundColor: 'hsl(var(--primary) / 0.05)',
-                    border: 'none',
-                    cursor: 'pointer',
-                    width: '100%',
-                    marginBottom: '0.75rem',
-                    textAlign: 'left',
-                    outline: 'none',
-                    transition: 'background-color 0.2s'
-                  }}
-                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.1)'}
-                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.05)'}
+                  className="flex items-center gap-2 py-2.5 px-3 rounded text-xs font-semibold text-primary bg-primary/5 border-none cursor-pointer w-full mb-3 text-left outline-none transition-colors hover:bg-primary/10"
                 >
                   <ChevronLeft size={14} />
                   Back to Main Menu
@@ -357,7 +256,7 @@ const MainLayout = ({ children }) => {
                     
                     if (hasSub) {
                       return (
-                        <div key={cat._id} style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div key={cat._id} className="flex flex-col">
                           <button
                             onClick={() => {
                               if (sidebarCollapsed) {
@@ -368,53 +267,32 @@ const MainLayout = ({ children }) => {
                               }
                             }}
                             title={sidebarCollapsed ? cat.name : undefined}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: sidebarCollapsed ? 'center' : 'space-between',
-                              width: '100%',
-                              padding: '0.625rem 0.75rem',
-                              borderRadius: 'var(--radius)',
-                              fontSize: '0.8125rem',
-                              fontWeight: 500,
-                              backgroundColor: 'transparent',
-                              color: 'hsl(var(--muted-foreground))',
-                              border: 'none',
-                              cursor: 'pointer',
-                              transition: 'all 0.2s',
-                              textAlign: 'left'
-                            }}
-                            onMouseOver={(e) => {
-                              e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
-                              e.currentTarget.style.color = 'hsl(var(--foreground))';
-                            }}
-                            onMouseOut={(e) => {
-                              e.currentTarget.style.backgroundColor = 'transparent';
-                              e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-                            }}
+                            className={`w-full py-2.5 px-3 rounded text-[0.8125rem] font-medium bg-transparent text-muted-foreground border-none cursor-pointer transition-all text-left flex items-center hover:bg-secondary hover:text-foreground ${
+                              sidebarCollapsed ? 'justify-center' : 'justify-between'
+                            }`}
                           >
-                            <span style={{ display: 'flex', alignItems: 'center', gap: sidebarCollapsed ? '0' : '0.5rem' }}>
-                              <Sparkles size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                            <span className={`flex items-center ${sidebarCollapsed ? 'gap-0' : 'gap-2'}`}>
+                              <Sparkles size={14} className="text-primary shrink-0" />
                               {!sidebarCollapsed && cat.name}
                             </span>
-                            {!sidebarCollapsed && <ChevronDown size={12} style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
+                            {!sidebarCollapsed && <ChevronDown size={12} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />}
                           </button>
 
                           {isExpanded && !sidebarCollapsed && (
-                            <div style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem', marginBottom: '0.5rem', borderLeft: '1px solid hsl(var(--border))', marginLeft: '1.25rem' }}>
-                              <Link to={`/explore?category=${cat.slug}`} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>All {cat.name}</Link>
+                            <div className="pl-5 flex flex-col gap-1 mt-1 mb-2 border-l border-l-border ml-5">
+                              <Link to={`/explore?category=${cat.slug}`} className="text-xs text-muted-foreground py-1 px-2 rounded hover:bg-secondary hover:text-foreground transition-colors">All {cat.name}</Link>
                               
-                              <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Subcategories</span>
+                              <span className="text-[9px] font-bold uppercase text-primary pt-1 px-2 pb-0">Subcategories</span>
                               {cat.subcategories.map((sub) => (
-                                <Link key={sub} to={getCategoryFilterLink(cat.slug, 'subcategory', sub)} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px', textTransform: 'capitalize' }}>
+                                <Link key={sub} to={getCategoryFilterLink(cat.slug, 'subcategory', sub)} className="text-xs text-muted-foreground py-1 px-2 rounded hover:bg-secondary hover:text-foreground transition-colors capitalize">
                                   {sub.replace('-', ' ')}
                                 </Link>
                               ))}
 
-                              <span style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--primary))', padding: '0.25rem 0.5rem 0 0.5rem' }}>Pricing</span>
-                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'free')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Free</Link>
-                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'freemium')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Freemium</Link>
-                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'paid')} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Paid</Link>
+                              <span className="text-[9px] font-bold uppercase text-primary pt-1 px-2 pb-0">Pricing</span>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'free')} className="text-xs text-muted-foreground py-1 px-2 rounded hover:bg-secondary hover:text-foreground transition-colors">Free</Link>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'freemium')} className="text-xs text-muted-foreground py-1 px-2 rounded hover:bg-secondary hover:text-foreground transition-colors">Freemium</Link>
+                              <Link to={getCategoryFilterLink(cat.slug, 'pricing', 'paid')} className="text-xs text-muted-foreground py-1 px-2 rounded hover:bg-secondary hover:text-foreground transition-colors">Paid</Link>
                             </div>
                           )}
                         </div>
@@ -425,28 +303,11 @@ const MainLayout = ({ children }) => {
                           key={cat._id}
                           to={`/explore?category=${cat.slug}`}
                           title={sidebarCollapsed ? cat.name : undefined}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-                            gap: sidebarCollapsed ? '0' : '0.5rem',
-                            padding: '0.625rem 0.75rem',
-                            borderRadius: 'var(--radius)',
-                            fontSize: '0.8125rem',
-                            fontWeight: 500,
-                            color: 'hsl(var(--muted-foreground))',
-                            transition: 'all 0.2s'
-                          }}
-                          onMouseOver={(e) => {
-                            e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))';
-                            e.currentTarget.style.color = 'hsl(var(--foreground))';
-                          }}
-                          onMouseOut={(e) => {
-                            e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-                          }}
+                          className={`flex items-center py-2.5 px-3 rounded text-[0.8125rem] font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
+                            sidebarCollapsed ? 'justify-center gap-0' : 'justify-start gap-2'
+                          }`}
                         >
-                          <Compass size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                          <Compass size={14} className="text-primary shrink-0" />
                           {!sidebarCollapsed && cat.name}
                         </Link>
                       );
@@ -459,40 +320,28 @@ const MainLayout = ({ children }) => {
         </nav>
 
         {/* Sidebar Compress / Expand Button */}
-        <div style={{ display: 'flex', justifyContent: 'center', borderTop: '1px solid hsl(var(--border) / 0.5)', padding: '0.5rem 0' }}>
+        <div className="flex justify-center border-t border-t-border/50 py-2">
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: 'hsl(var(--muted-foreground))',
-              padding: '0.375rem',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+            className="bg-transparent border-none cursor-pointer text-muted-foreground p-1.5 rounded-full flex items-center justify-center hover:bg-secondary transition-colors"
           >
             {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </div>
 
         {/* User Info / Profile Section */}
-        <div style={{ padding: '0.75rem', borderTop: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.375rem', justifyContent: sidebarCollapsed ? 'center' : 'flex-start' }}>
+        <div className="p-3 border-t border-t-border flex flex-col gap-2">
+          <div className={`flex items-center gap-3 p-1.5 ${sidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
             <div
               title={sidebarCollapsed ? user?.username : undefined}
-              style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'hsl(var(--primary))', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.875rem', flexShrink: 0 }}
+              className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0"
             >
               {user?.username ? user.username.substring(0, 2).toUpperCase() : 'US'}
             </div>
             {!sidebarCollapsed && (
-              <div style={{ overflow: 'hidden' }}>
-                <p style={{ fontSize: '0.875rem', fontWeight: 600, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.username}</p>
-                <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.email}</p>
+              <div className="overflow-hidden">
+                <p className="text-sm font-semibold truncate">{user?.username}</p>
+                <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
               </div>
             )}
           </div>
@@ -500,27 +349,11 @@ const MainLayout = ({ children }) => {
           <button
             onClick={handleLogout}
             title={sidebarCollapsed ? "Log Out" : undefined}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-              gap: sidebarCollapsed ? '0' : '0.75rem',
-              width: '100%',
-              padding: '0.5rem 0.75rem',
-              borderRadius: 'var(--radius)',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              backgroundColor: 'transparent',
-              color: 'hsl(var(--destructive))',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              textAlign: 'left'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.08)'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+            className={`flex items-center py-2 px-3 rounded text-sm font-medium bg-transparent text-destructive border-none cursor-pointer transition-colors text-left hover:bg-destructive/8 ${
+              sidebarCollapsed ? 'justify-center gap-0' : 'justify-start gap-3'
+            }`}
           >
-            <LogOut size={16} style={{ flexShrink: 0 }} />
+            <LogOut size={16} className="shrink-0" />
             {!sidebarCollapsed && <span>Log Out</span>}
           </button>
         </div>
@@ -531,48 +364,23 @@ const MainLayout = ({ children }) => {
         {/* Header Bar */}
         <header className="navbar">
           <button
-            className="mobile-toggle-btn"
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--foreground))' }}
+            className="mobile-toggle-btn hidden bg-transparent border-none cursor-pointer text-foreground"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu size={24} />
           </button>
           
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 800 }}>{getPageTitle()}</h1>
+          <h1 className="text-xl font-extrabold">{getPageTitle()}</h1>
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginLeft: 'auto', position: 'relative' }}>
+          <div className="flex items-center gap-4 ml-auto relative">
             {/* Notification Bell */}
             <button
               onClick={() => setShowNotificationList(!showNotificationList)}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'hsl(var(--foreground))',
-                position: 'relative',
-                padding: '0.25rem',
-                borderRadius: '50%'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              className="bg-transparent border-none cursor-pointer text-foreground relative p-1 rounded-full hover:bg-secondary transition-colors"
             >
               <Bell size={20} />
               {unreadNotifications.length > 0 && (
-                <span style={{
-                  position: 'absolute',
-                  top: '-2px',
-                  right: '-2px',
-                  backgroundColor: 'hsl(var(--destructive))',
-                  color: '#fff',
-                  fontSize: '9px',
-                  fontWeight: 'bold',
-                  borderRadius: '50%',
-                  width: '15px',
-                  height: '15px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
+                <span className="absolute -top-0.5 -right-0.5 bg-destructive text-white text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center">
                   {unreadNotifications.length}
                 </span>
               )}
@@ -581,62 +389,36 @@ const MainLayout = ({ children }) => {
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'hsl(var(--foreground))',
-                padding: '0.25rem',
-                borderRadius: '50%'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              className="bg-transparent border-none cursor-pointer text-foreground p-1 rounded-full hover:bg-secondary transition-colors"
             >
               {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
 
             {/* Dropdown notification panel */}
             {showNotificationList && (
-              <div className="glass-panel" style={{
-                position: 'absolute',
-                top: '40px',
-                right: 0,
-                width: '320px',
-                maxHeight: '400px',
-                overflowY: 'auto',
-                zIndex: 100,
-                padding: '1rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.75rem',
-                boxShadow: '0 10px 30px rgba(0,0,0,0.1)'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid hsl(var(--border))', paddingBottom: '0.5rem' }}>
-                  <h4 style={{ fontSize: '0.875rem', fontWeight: 700 }}>Notifications</h4>
+              <div className="glass-panel absolute top-10 right-0 w-[320px] max-h-[400px] overflow-y-auto z-[100] p-4 flex flex-col gap-3 shadow-lg">
+                <div className="flex justify-between items-center border-b border-border pb-2">
+                  <h4 className="text-sm font-bold">Notifications</h4>
                   {unreadNotifications.length > 0 && (
-                    <button onClick={markAllRead} style={{ background: 'none', border: 'none', color: 'hsl(var(--primary))', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
+                    <button onClick={markAllRead} className="bg-transparent border-none text-primary text-[11px] font-semibold cursor-pointer hover:underline">
                       Mark all read
                     </button>
                   )}
                 </div>
                 
                 {notifications.length === 0 ? (
-                  <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textAlign: 'center', padding: '1rem' }}>No notifications yet.</p>
+                  <p className="text-xs text-muted-foreground text-center p-4">No notifications yet.</p>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div className="flex flex-col gap-2">
                     {notifications.map((n) => (
                       <div
                         key={n._id}
-                        style={{
-                          padding: '0.5rem 0.75rem',
-                          borderRadius: '4px',
-                          border: '1px solid hsl(var(--border))',
-                          backgroundColor: n.isRead ? 'transparent' : 'hsl(var(--primary) / 0.03)',
-                          fontSize: '0.75rem'
-                        }}
+                        className={`py-2 px-3 rounded border border-border text-xs ${
+                          n.isRead ? 'bg-transparent' : 'bg-primary/3'
+                        }`}
                       >
-                        <p style={{ fontWeight: n.isRead ? 500 : 700 }}>{n.message}</p>
-                        <span style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))' }}>{new Date(n.createdAt).toLocaleDateString()}</span>
+                        <p className={n.isRead ? 'font-medium' : 'font-bold'}>{n.message}</p>
+                        <span className="text-[10px] text-muted-foreground">{new Date(n.createdAt).toLocaleDateString()}</span>
                       </div>
                     ))}
                   </div>

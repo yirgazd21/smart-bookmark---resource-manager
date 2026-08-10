@@ -203,7 +203,7 @@ const Dashboard = () => {
   if (loading) {
     return (
       <MainLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
+        <div className="flex justify-center items-center flex-1">
           <Spinner />
         </div>
       </MainLayout>
@@ -216,10 +216,10 @@ const Dashboard = () => {
     <MainLayout>
       <div className="page-container">
         {/* Welcome Section */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
+        <div className="flex justify-between items-center flex-wrap gap-4 mb-8">
           <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.5px' }}>Dashboard Overview</h2>
-            <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>Organize and manage your personal web resource catalog.</p>
+            <h2 className="text-2xl font-extrabold tracking-tight">Dashboard Overview</h2>
+            <p className="text-muted-foreground text-sm">Organize and manage your personal web resource catalog.</p>
           </div>
           <Button onClick={() => setQuickAddOpen(true)}>
             <Plus size={18} />
@@ -228,53 +228,53 @@ const Dashboard = () => {
         </div>
 
         {/* Stats Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-6 mb-10">
+          <div className="glass-panel p-6 flex items-center gap-4">
+            <div className="p-3 rounded-full bg-primary/10 text-primary">
               <Bookmark size={24} />
             </div>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Bookmarks</p>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{counts.totalBookmarks}</h3>
+              <p className="text-xs font-semibold text-muted-foreground uppercase">Bookmarks</p>
+              <h3 className="text-2xl font-extrabold">{counts.totalBookmarks}</h3>
             </div>
           </div>
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(38 92% 50% / 0.1)', color: 'hsl(38 92% 50%)' }}>
+          <div className="glass-panel p-6 flex items-center gap-4">
+            <div className="p-3 rounded-full bg-amber-500/10 text-amber-500">
               <Star size={24} />
             </div>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Favorites</p>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{counts.totalFavorites}</h3>
+              <p className="text-xs font-semibold text-muted-foreground uppercase">Favorites</p>
+              <h3 className="text-2xl font-extrabold">{counts.totalFavorites}</h3>
             </div>
           </div>
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(var(--success) / 0.1)', color: 'hsl(var(--success))' }}>
+          <div className="glass-panel p-6 flex items-center gap-4">
+            <div className="p-3 rounded-full bg-success/10 text-success">
               <FolderHeart size={24} />
             </div>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Collections</p>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{counts.totalCollections}</h3>
+              <p className="text-xs font-semibold text-muted-foreground uppercase">Collections</p>
+              <h3 className="text-2xl font-extrabold">{counts.totalCollections}</h3>
             </div>
           </div>
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', borderRadius: '50%', backgroundColor: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}>
+          <div className="glass-panel p-6 flex items-center gap-4">
+            <div className="p-3 rounded-full bg-destructive/10 text-destructive">
               <BookOpen size={24} />
             </div>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Unread Links</p>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{counts.totalUnread}</h3>
+              <p className="text-xs font-semibold text-muted-foreground uppercase">Unread Links</p>
+              <h3 className="text-2xl font-extrabold">{counts.totalUnread}</h3>
             </div>
           </div>
         </div>
 
         {/* Dashboard Grid split: Left recent bookmarks, Right recommendations */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'start' }} className="grid-responsive">
+        <div className="grid grid-cols-[2fr_1fr] gap-8 items-start grid-responsive">
           
           {/* Recent Bookmarks */}
-          <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.0625rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <History size={18} style={{ color: 'hsl(var(--primary))' }} />
+          <div className="glass-panel p-6">
+            <div className="flex justify-between items-center mb-5">
+              <h3 className="text-[1.0625rem] font-extrabold flex items-center gap-2">
+                <History size={18} className="text-primary" />
                 Recently Added Bookmarks
               </h3>
               <Button variant="outline" size="small" onClick={() => navigate('/bookmarks')}>
@@ -284,44 +284,26 @@ const Dashboard = () => {
             </div>
 
             {(!stats?.recentlyAdded || stats.recentlyAdded.length === 0) ? (
-              <div style={{ textAlign: 'center', padding: '3rem', color: 'hsl(var(--muted-foreground))' }}>
+              <div className="text-center p-12 text-muted-foreground">
                 No bookmarks saved yet. Click "Quick Add" to add your first web link!
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="flex flex-col gap-3">
                 {stats.recentlyAdded.map((b) => (
                   <div
                     key={b._id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0.75rem 1rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'hsl(var(--card) / 0.3)'
-                    }}
+                    className="flex items-center justify-between py-3 px-4 rounded border border-border bg-card/30"
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
+                    <div className="flex items-center gap-3 overflow-hidden">
                       <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                      <div style={{ overflow: 'hidden' }}>
-                        <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
-                        <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', display: 'block' }}>{b.url}</span>
+                      <div className="overflow-hidden">
+                        <h4 className="text-sm font-bold truncate">{b.title}</h4>
+                        <span className="text-xs text-muted-foreground truncate block">{b.url}</span>
                       </div>
                     </div>
                     <button
                       onClick={() => trackVisitAndOpen(b)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'hsl(var(--primary))',
-                        fontSize: '0.8125rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.25rem'
-                      }}
+                      className="bg-transparent border-none text-primary text-[0.8125rem] font-semibold cursor-pointer flex items-center gap-1 hover:underline"
                     >
                       Open <ArrowRight size={12} />
                     </button>
@@ -332,22 +314,17 @@ const Dashboard = () => {
           </div>
 
           {/* AI / Platform Curation Recommendations */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <div className="flex flex-col gap-8">
             {/* AI Health Alert (Broken links) */}
             {stats?.brokenLinksCount > 0 && (
               <div
-                className="glass-panel"
-                style={{
-                  padding: '1.25rem',
-                  borderLeft: '4px solid hsl(var(--destructive))',
-                  backgroundColor: 'hsl(var(--destructive) / 0.03)'
-                }}
+                className="glass-panel p-5 border-l-4 border-l-destructive bg-destructive/3"
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'hsl(var(--destructive))', marginBottom: '0.5rem' }}>
+                <div className="flex items-center gap-2 text-destructive mb-2">
                   <AlertTriangle size={18} />
-                  <h4 style={{ fontSize: '0.875rem', fontWeight: 800 }}>Broken Links Alert</h4>
+                  <h4 className="text-sm font-extrabold">Broken Links Alert</h4>
                 </div>
-                <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+                <p className="text-[0.8125rem] text-muted-foreground">
                   Our background health checker detected that <strong>{stats.brokenLinksCount}</strong> of your bookmarks may be offline or broken.
                 </p>
                 <Button
@@ -362,27 +339,27 @@ const Dashboard = () => {
             )}
 
             {/* Recommendations */}
-            <div className="glass-panel" style={{ padding: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.0625rem', fontWeight: 800, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <TrendingUp size={18} style={{ color: 'hsl(var(--primary))' }} />
+            <div className="glass-panel p-6">
+              <h3 className="text-[1.0625rem] font-extrabold mb-4 flex items-center gap-2">
+                <TrendingUp size={18} className="text-primary" />
                 Recommended for You
               </h3>
               
               {(!stats?.suggestedResources || stats.suggestedResources.length === 0) ? (
-                <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', textAlign: 'center', padding: '1rem' }}>
+                <p className="text-[0.8125rem] text-muted-foreground text-center p-4">
                   Check back later for personalized bookmarks recommendations.
                 </p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div className="flex flex-col gap-4">
                   {stats.suggestedResources.map((rec) => (
-                    <div key={rec._id} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', borderBottom: '1px solid hsl(var(--border) / 0.5)', paddingBottom: '0.75rem' }}>
-                      <h4 style={{ fontSize: '0.875rem', fontWeight: 700 }}>{rec.title}</h4>
-                      <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{rec.description}</p>
+                    <div key={rec._id} className="flex flex-col gap-1 border-b border-border/50 pb-3">
+                      <h4 className="text-sm font-bold">{rec.title}</h4>
+                      <p className="text-xs text-muted-foreground line-clamp-2">{rec.description}</p>
                       <a
                         href={rec.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ fontSize: '0.75rem', color: 'hsl(var(--primary))', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.25rem' }}
+                        className="text-xs text-primary font-semibold inline-flex items-center gap-1 mt-1 hover:underline"
                       >
                         Explore Resource <ArrowRight size={12} />
                       </a>
@@ -396,25 +373,16 @@ const Dashboard = () => {
 
         {/* Quick Add Modal */}
         <Modal isOpen={quickAddOpen} onClose={() => { setQuickAddOpen(false); resetQuickAddForm(); }} title="Quick Save Web Resource">
-          <form onSubmit={isFetched ? handleSaveBookmark : (e) => e.preventDefault()} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <form onSubmit={isFetched ? handleSaveBookmark : (e) => e.preventDefault()} className="flex flex-col gap-5">
             
             {/* URL input (always visible) */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Website URL</label>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[0.8125rem] font-semibold text-muted-foreground">Website URL</label>
+              <div className="flex gap-2">
                 <input
                   type="text"
                   placeholder="https://example.com"
-                  style={{
-                    flex: 1,
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: 'var(--radius)',
-                    border: '1px solid hsl(var(--border))',
-                    backgroundColor: 'transparent',
-                    color: 'hsl(var(--foreground))',
-                    fontSize: '0.875rem',
-                    outline: 'none'
-                  }}
+                  className="flex-1 py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   disabled={isFetched || aiFetching}
@@ -431,58 +399,33 @@ const Dashboard = () => {
 
             {/* Resolved Metadata Fields (Visible only after fetch/scrape) */}
             {isFetched && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeIn 0.25s' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Resource Title</label>
+              <div className="flex flex-col gap-4 animate-[fadeIn_0.25s]">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[0.8125rem] font-semibold text-muted-foreground">Resource Title</label>
                   <input
                     type="text"
-                    style={{
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'transparent',
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '0.875rem',
-                      outline: 'none'
-                    }}
+                    className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
                   />
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Description (Summary)</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[0.8125rem] font-semibold text-muted-foreground">Description (Summary)</label>
                   <textarea
                     rows={3}
-                    style={{
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'transparent',
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '0.875rem',
-                      outline: 'none',
-                      resize: 'none'
-                    }}
+                    className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none resize-none focus:border-primary"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                    <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Category</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[0.8125rem] font-semibold text-muted-foreground">Category</label>
                     <select
-                      style={{
-                        padding: '0.5rem 0.75rem',
-                        borderRadius: 'var(--radius)',
-                        border: '1px solid hsl(var(--border))',
-                        backgroundColor: 'hsl(var(--card))',
-                        color: 'hsl(var(--foreground))',
-                        fontSize: '0.875rem',
-                        outline: 'none'
-                      }}
+                      className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                     >
@@ -492,20 +435,12 @@ const Dashboard = () => {
                     </select>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                    <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Tags (comma-separated)</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[0.8125rem] font-semibold text-muted-foreground">Tags (comma-separated)</label>
                     <input
                       type="text"
                       placeholder="e.g. tutorial, js"
-                      style={{
-                        padding: '0.5rem 0.75rem',
-                        borderRadius: 'var(--radius)',
-                        border: '1px solid hsl(var(--border))',
-                        backgroundColor: 'transparent',
-                        color: 'hsl(var(--foreground))',
-                        fontSize: '0.875rem',
-                        outline: 'none'
-                      }}
+                      className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                       value={tags}
                       onChange={(e) => setTags(e.target.value)}
                     />
@@ -513,18 +448,10 @@ const Dashboard = () => {
                 </div>
 
                 {/* Add to Collection Select Field */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Add to Collection folder (Optional)</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[0.8125rem] font-semibold text-muted-foreground">Add to Collection folder (Optional)</label>
                   <select
-                    style={{
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'hsl(var(--card))',
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '0.875rem',
-                      outline: 'none'
-                    }}
+                    className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                     value={selectedCollectionId}
                     onChange={(e) => setSelectedCollectionId(e.target.value)}
                   >
@@ -535,20 +462,12 @@ const Dashboard = () => {
                   </select>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Personal Notes</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[0.8125rem] font-semibold text-muted-foreground">Personal Notes</label>
                   <input
                     type="text"
                     placeholder="e.g. Study this for exams"
-                    style={{
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'transparent',
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '0.875rem',
-                      outline: 'none'
-                    }}
+                    className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />

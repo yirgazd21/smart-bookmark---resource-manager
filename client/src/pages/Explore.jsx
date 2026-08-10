@@ -114,45 +114,28 @@ const Explore = () => {
     <MainLayout>
       <div className="page-container">
         {/* Search and Category Filters */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '2.5rem' }}>
-          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '0.75rem' }}>
-            <div style={{ flex: 1, position: 'relative' }}>
+        <div className="flex flex-col gap-6 mb-10">
+          <form onSubmit={handleSearchSubmit} className="flex gap-3">
+            <div className="flex-1 relative">
               <input
                 type="text"
                 placeholder="Search web resources by title, description, or tags..."
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem 0.75rem 2.5rem',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid hsl(var(--border))',
-                  backgroundColor: 'hsl(var(--card))',
-                  color: 'hsl(var(--foreground))',
-                  fontSize: '0.875rem',
-                  outline: 'none'
-                }}
+                className="w-full py-3 pl-10 pr-4 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <Search size={18} style={{ position: 'absolute', left: '12px', top: '14px', color: 'hsl(var(--muted-foreground))' }} />
+              <Search size={18} className="absolute left-3 top-[15px] text-muted-foreground" />
             </div>
             <Button type="submit">Search</Button>
           </form>
 
           {/* Categories Horizontal Selector */}
-          <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+          <div className="flex gap-2 overflow-x-auto pb-2">
             <button
               onClick={() => { setSelectedCategory(''); setSelectedSubcategory(''); setSelectedPricing(''); setPage(1); }}
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: '100px',
-                border: '1px solid hsl(var(--border))',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                backgroundColor: selectedCategory === '' && selectedSubcategory === '' && selectedPricing === '' ? 'hsl(var(--primary))' : 'hsl(var(--card))',
-                color: selectedCategory === '' && selectedSubcategory === '' && selectedPricing === '' ? '#fff' : 'hsl(var(--foreground))'
-              }}
+              className={`py-2 px-4 rounded-full border border-border text-[0.8125rem] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                selectedCategory === '' && selectedSubcategory === '' && selectedPricing === '' ? 'bg-primary text-white' : 'bg-card text-foreground'
+              }`}
             >
               All Topics
             </button>
@@ -160,17 +143,9 @@ const Explore = () => {
               <button
                 key={cat._id}
                 onClick={() => { setSelectedCategory(cat.slug); setSelectedSubcategory(''); setSelectedPricing(''); setPage(1); }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '100px',
-                  border: '1px solid hsl(var(--border))',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  backgroundColor: selectedCategory === cat.slug ? 'hsl(var(--primary))' : 'hsl(var(--card))',
-                  color: selectedCategory === cat.slug ? '#fff' : 'hsl(var(--foreground))'
-                }}
+                className={`py-2 px-4 rounded-full border border-border text-[0.8125rem] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  selectedCategory === cat.slug ? 'bg-primary text-white' : 'bg-card text-foreground'
+                }`}
               >
                 {cat.name}
               </button>
@@ -178,8 +153,8 @@ const Explore = () => {
           </div>
 
           {/* Secondary Filters & Sorting Controls */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid hsl(var(--border) / 0.5)', paddingTop: '1rem' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div className="flex flex-wrap gap-4 items-center justify-between border-t border-border/50 pt-4">
+            <div className="flex flex-wrap gap-3">
               {/* Subcategories (only if category is selected and has subcategories) */}
               {selectedCategory && (
                 (() => {
@@ -189,17 +164,7 @@ const Explore = () => {
                       <select
                         value={selectedSubcategory}
                         onChange={(e) => { setSelectedSubcategory(e.target.value); setPage(1); }}
-                        style={{
-                          padding: '0.5rem 1rem',
-                          borderRadius: 'var(--radius)',
-                          border: '1px solid hsl(var(--border))',
-                          backgroundColor: 'hsl(var(--card))',
-                          color: 'hsl(var(--foreground))',
-                          fontSize: '0.8125rem',
-                          fontWeight: 500,
-                          outline: 'none',
-                          cursor: 'pointer'
-                        }}
+                        className="py-2 px-4 rounded border border-border bg-card text-foreground text-[0.8125rem] font-medium outline-none cursor-pointer focus:border-primary"
                       >
                         <option value="">All Subcategories</option>
                         {currentCatObj.subcategories.map((sub) => (
@@ -218,17 +183,7 @@ const Explore = () => {
               <select
                 value={selectedPricing}
                 onChange={(e) => { setSelectedPricing(e.target.value); setPage(1); }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid hsl(var(--border))',
-                  backgroundColor: 'hsl(var(--card))',
-                  color: 'hsl(var(--foreground))',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
+                className="py-2 px-4 rounded border border-border bg-card text-foreground text-[0.8125rem] font-medium outline-none cursor-pointer focus:border-primary"
               >
                 <option value="">All Pricing</option>
                 <option value="free">Free</option>
@@ -238,22 +193,12 @@ const Explore = () => {
             </div>
 
             {/* Sort Control */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: 'auto' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Sort By:</span>
+            <div className="flex items-center gap-2 sm:ml-auto">
+              <span className="text-xs font-semibold text-muted-foreground">Sort By:</span>
               <select
                 value={sortBy}
                 onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid hsl(var(--border))',
-                  backgroundColor: 'hsl(var(--card))',
-                  color: 'hsl(var(--foreground))',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
+                className="py-2 px-4 rounded border border-border bg-card text-foreground text-[0.8125rem] font-medium outline-none cursor-pointer focus:border-primary"
               >
                 <option value="popular">Popularity</option>
                 <option value="newest">Newly Added</option>
@@ -265,11 +210,11 @@ const Explore = () => {
 
         {/* Resources Grid */}
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
+          <div className="flex justify-center p-16">
             <Spinner />
           </div>
         ) : resources.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: 'hsl(var(--muted-foreground))' }}>
+          <div className="text-center p-16 text-muted-foreground">
             No platform resources matched your search filters.
           </div>
         ) : (
@@ -277,68 +222,54 @@ const Explore = () => {
             {resources.map((res) => (
               <div
                 key={res._id}
-                className="glass-panel hover-card"
-                style={{
-                  padding: '1.5rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '1.25rem',
-                  minHeight: '220px'
-                }}
+                className="glass-panel hover-card p-6 flex flex-col justify-between gap-5 min-h-[220px]"
               >
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-3 overflow-hidden">
                       <LogoAvatar logo={res.logo} title={res.title} size={32} />
-                      <div style={{ overflow: 'hidden' }}>
-                        <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{res.title}</h3>
-                        <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                      <div className="overflow-hidden">
+                        <h3 className="text-[0.9375rem] font-bold truncate">{res.title}</h3>
+                        <p className="text-xs text-muted-foreground truncate">
                           {res.url.replace(/^https?:\/\/(www\.)?/, '')}
                         </p>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
-                      <span style={{ fontSize: '0.75rem', backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))', padding: '0.125rem 0.5rem', borderRadius: '4px', fontWeight: 'bold' }}>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-xs bg-secondary text-secondary-foreground py-0.5 px-2 rounded font-bold">
                         {res.category?.name}
                       </span>
                       {res.pricing && res.pricing !== 'unknown' && (
-                        <span style={{
-                          fontSize: '9px',
-                          backgroundColor: res.pricing === 'free' ? 'hsl(var(--success) / 0.15)' : res.pricing === 'paid' ? 'hsl(var(--destructive) / 0.15)' : 'hsl(var(--primary) / 0.15)',
-                          color: res.pricing === 'free' ? 'hsl(var(--success))' : res.pricing === 'paid' ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
-                          padding: '0.05rem 0.375rem',
-                          borderRadius: '3px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase'
-                        }}>
+                        <span className={`text-[9px] py-0.5 px-1.5 rounded font-bold uppercase ${
+                          res.pricing === 'free' ? 'bg-success/15 text-success' : res.pricing === 'paid' ? 'bg-destructive/15 text-destructive' : 'bg-primary/15 text-primary'
+                        }`}>
                           {res.pricing}
                         </span>
                       )}
                     </div>
                   </div>
                   
-                  <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '3.6em' }}>
+                  <p className="text-[0.8125rem] text-muted-foreground line-clamp-3 min-h-[3.6em]">
                     {res.description}
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', overflow: 'hidden', height: '20px', alignItems: 'center' }}>
+                <div className="flex flex-col gap-3">
+                  <div className="flex gap-1 flex-wrap overflow-hidden h-5 items-center">
                     {res.subcategory && (
-                      <span style={{ fontSize: '10px', backgroundColor: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', padding: '0.05rem 0.375rem', borderRadius: '3px', fontWeight: 600, marginRight: '0.25rem', textTransform: 'capitalize' }}>
+                      <span className="text-[10px] bg-muted text-muted-foreground py-0.5 px-1.5 rounded font-semibold mr-1 capitalize">
                         {res.subcategory.replace('-', ' ')}
                       </span>
                     )}
                     {res.tags && res.tags.slice(0, 3).map((t) => (
-                      <span key={t._id} style={{ fontSize: '10px', color: 'hsl(var(--primary))', fontWeight: 600 }}>
+                      <span key={t._id} className="text-[10px] text-primary font-semibold">
                         #{t.name}
                       </span>
                     ))}
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div className="flex gap-2">
                     <Button
                       variant="primary"
                       size="small"
@@ -353,16 +284,7 @@ const Explore = () => {
                       href={res.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: 'var(--radius)',
-                        border: '1px solid hsl(var(--border))',
-                        padding: '0.5rem',
-                        color: 'hsl(var(--foreground))',
-                        backgroundColor: 'hsl(var(--secondary))'
-                      }}
+                      className="inline-flex items-center justify-center rounded border border-border p-2 text-foreground bg-secondary hover:bg-secondary/80 transition-colors"
                     >
                       <ExternalLink size={14} />
                     </a>
@@ -375,7 +297,7 @@ const Explore = () => {
 
         {/* Pagination Row */}
         {totalPages > 1 && (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2.5rem' }}>
+          <div className="flex justify-center items-center gap-4 mt-10">
             <Button
               variant="outline"
               size="small"
@@ -384,7 +306,7 @@ const Explore = () => {
             >
               Previous
             </Button>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+            <span className="text-sm font-semibold">
               Page {page} of {totalPages}
             </span>
             <Button

@@ -7,7 +7,7 @@ import Button from '../../components/common/Button';
 import { Eye, EyeOff } from 'lucide-react';
 
 const Register = () => {
-  const { register, user } = useAuth();
+  const { register, loginWithGoogle, user } = useAuth();
   const { addNotification } = useNotification();
   const navigate = useNavigate();
 
@@ -34,11 +34,53 @@ const Register = () => {
     }
   };
 
+  const handleGoogleCredentialResponse = async (response) => {
+    setLoading(true);
+    setError('');
+    try {
+      await loginWithGoogle(response.credential);
+      addNotification('Registration completed with Google!', 'success');
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Google Sign-up failed. Please try again.');
+      addNotification('Google Sign-up failed', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       navigate('/dashboard');
     }
   }, [user, navigate]);
+
+  useEffect(() => {
+    const initGoogle = () => {
+      if (window.google) {
+        window.google.accounts.id.initialize({
+          client_id: "704875322971-your-google-client-id.apps.googleusercontent.com",
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(
+          document.getElementById("google-signup-btn"),
+          { theme: "outline", size: "large", width: 356 }
+        );
+      }
+    };
+
+    if (window.google) {
+      initGoogle();
+    } else {
+      const interval = setInterval(() => {
+        if (window.google) {
+          initGoogle();
+          clearInterval(interval);
+        }
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, []);
 
   useEffect(() => {
     fetchCategories();
@@ -84,125 +126,63 @@ const Register = () => {
     }
   };
 
-  const pageStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh',
-    backgroundColor: 'hsl(var(--background))',
-    padding: '1rem'
-  };
-
-  const cardStyle = {
-    width: '100%',
-    maxWidth: '420px',
-    padding: '2.5rem 2rem',
-    borderRadius: 'var(--radius)',
-    backgroundColor: 'hsl(var(--card))',
-    border: '1px solid hsl(var(--border))',
-    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)'
-  };
-
-  const formGroupStyle = {
-    marginBottom: '1.25rem',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.375rem'
-  };
-
-  const labelStyle = {
-    fontSize: '0.8125rem',
-    fontWeight: 600,
-    color: 'hsl(var(--muted-foreground))'
-  };
-
-  const inputStyle = {
-    padding: '0.625rem 0.875rem',
-    borderRadius: 'var(--radius)',
-    border: '1px solid hsl(var(--border))',
-    backgroundColor: 'transparent',
-    color: 'hsl(var(--foreground))',
-    fontSize: '0.875rem',
-    outline: 'none',
-    width: '100%',
-    transition: 'border-color 0.2s'
-  };
-
   return (
-    <div style={pageStyle}>
-      <div style={cardStyle}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'hsl(var(--primary))', marginBottom: '0.5rem', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
-          <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>Create an account to start managing bookmarks</p>
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <div className="w-full max-w-[420px] p-10 bg-card border border-border rounded shadow-lg">
+        <div className="text-center mb-8">
+          <h2 className="text-[1.75rem] font-extrabold text-primary mb-2 tracking-tight">SmartBookmark</h2>
+          <p className="text-sm text-muted-foreground">Create an account to start managing bookmarks</p>
         </div>
 
         {error && (
-          <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius)', backgroundColor: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', fontSize: '0.8125rem', fontWeight: 500, marginBottom: '1.25rem' }}>
+          <div className="py-3 px-4 rounded bg-destructive/10 text-destructive text-[0.8125rem] font-medium mb-5">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={formGroupStyle}>
-            <label htmlFor="username" style={labelStyle}>Username</label>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <label htmlFor="username" className="text-[0.8125rem] font-semibold text-muted-foreground">Username</label>
             <input
               id="username"
               type="text"
-              style={inputStyle}
+              className="py-2.5 px-3.5 rounded border border-border bg-transparent text-foreground text-sm outline-none w-full transition-colors focus:border-primary"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. johndoe"
-              onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-              onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
               required
             />
           </div>
 
-          <div style={formGroupStyle}>
-            <label htmlFor="email" style={labelStyle}>Email Address</label>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <label htmlFor="email" className="text-[0.8125rem] font-semibold text-muted-foreground">Email Address</label>
             <input
               id="email"
               type="email"
-              style={inputStyle}
+              className="py-2.5 px-3.5 rounded border border-border bg-transparent text-foreground text-sm outline-none w-full transition-colors focus:border-primary"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="e.g. john@example.com"
-              onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-              onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
               required
             />
           </div>
 
-          <div style={formGroupStyle}>
-            <label htmlFor="password" style={labelStyle}>Password</label>
-            <div style={{ position: 'relative' }}>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <label htmlFor="password" className="text-[0.8125rem] font-semibold text-muted-foreground">Password</label>
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
-                style={{ ...inputStyle, paddingRight: '2.5rem' }}
+                className="py-2.5 pl-3.5 pr-10 rounded border border-border bg-transparent text-foreground text-sm outline-none w-full transition-colors focus:border-primary"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                onFocus={(e) => e.target.style.borderColor = 'hsl(var(--primary))'}
-                onBlur={(e) => e.target.style.borderColor = 'hsl(var(--border))'}
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '10px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'hsl(var(--muted-foreground))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '0.25rem'
-                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer text-muted-foreground flex items-center p-1"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -211,36 +191,19 @@ const Register = () => {
 
           {/* Interests Checklist Section */}
           {categories.length > 0 && (
-            <div style={formGroupStyle}>
-              <label style={labelStyle}>Select your Topics of Interest</label>
-              <div style={{
-                maxHeight: '130px',
-                overflowY: 'auto',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: 'var(--radius)',
-                padding: '0.625rem',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '0.5rem',
-                marginTop: '0.125rem'
-              }}>
+            <div className="mb-5 flex flex-col gap-1.5">
+              <label className="text-[0.8125rem] font-semibold text-muted-foreground">Select your Topics of Interest</label>
+              <div className="max-h-[130px] overflow-y-auto border border-border rounded p-2.5 grid grid-cols-2 gap-2 mt-0.5">
                 {categories.map((c) => (
                   <label
                     key={c._id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      fontSize: '0.75rem',
-                      cursor: 'pointer',
-                      userSelect: 'none'
-                    }}
+                    className="flex items-center gap-2 text-xs cursor-pointer select-none"
                   >
                     <input
                       type="checkbox"
                       checked={!!selectedCategoryIds[c._id]}
                       onChange={() => handleToggleCategory(c._id)}
-                      style={{ cursor: 'pointer' }}
+                      className="cursor-pointer"
                     />
                     <span>{c.name}</span>
                   </label>
@@ -252,11 +215,23 @@ const Register = () => {
           <Button type="submit" isLoading={loading} style={{ width: '100%', marginTop: '0.75rem' }}>
             Sign Up
           </Button>
+
+          {/* Social Divider */}
+          <div className="flex items-center gap-2 my-5 text-muted-foreground text-[0.75rem]">
+            <div className="flex-1 h-[1px] bg-border"></div>
+            <span>OR</span>
+            <div className="flex-1 h-[1px] bg-border"></div>
+          </div>
+
+          {/* Google Sign-in Container */}
+          <div className="flex justify-center">
+            <div id="google-signup-btn" className="w-full flex justify-center"></div>
+          </div>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))' }}>
+        <div className="text-center mt-6 text-[0.8125rem] text-muted-foreground">
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
+          <Link to="/login" className="text-primary font-semibold">
             Sign In
           </Link>
         </div>

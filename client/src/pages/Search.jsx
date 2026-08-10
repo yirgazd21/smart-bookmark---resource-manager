@@ -174,50 +174,31 @@ const Search = () => {
 
   return (
     <MainLayout>
-      <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div className="page-container flex flex-col gap-6">
         
         {/* Toggle Mode Headers */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid hsl(var(--border))', paddingBottom: '1rem' }}>
+        <div className="flex justify-between items-center flex-wrap gap-4 border-b border-border pb-4">
           <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Search Directory</h2>
-            <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem' }}>Query your saved bookmarks by index properties or converse with the AI.</p>
+            <h2 className="text-2xl font-extrabold">Search Directory</h2>
+            <p className="text-muted-foreground text-sm">Query your saved bookmarks by index properties or converse with the AI.</p>
           </div>
           
-          <div style={{ display: 'flex', gap: '0.25rem', backgroundColor: 'hsl(var(--secondary))', padding: '0.25rem', borderRadius: 'var(--radius)' }}>
+          <div className="flex gap-1 bg-secondary p-1 rounded">
             <button
               onClick={() => setSearchMode('standard')}
-              style={{
-                padding: '0.375rem 1rem',
-                border: 'none',
-                borderRadius: 'calc(var(--radius) - 2px)',
-                cursor: 'pointer',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                backgroundColor: searchMode === 'standard' ? 'hsl(var(--card))' : 'transparent',
-                color: searchMode === 'standard' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
-                boxShadow: searchMode === 'standard' ? 'var(--shadow-sm)' : 'none'
-              }}
+              className={`py-1.5 px-4 border-none rounded-[calc(var(--radius)-2px)] cursor-pointer text-[0.8125rem] font-semibold transition-all ${
+                searchMode === 'standard' ? 'bg-card text-foreground shadow-sm' : 'bg-transparent text-muted-foreground'
+              }`}
             >
               Standard Index
             </button>
             <button
               onClick={() => setSearchMode('ai')}
-              style={{
-                padding: '0.375rem 1rem',
-                border: 'none',
-                borderRadius: 'calc(var(--radius) - 2px)',
-                cursor: 'pointer',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                backgroundColor: searchMode === 'ai' ? 'hsl(var(--card))' : 'transparent',
-                color: searchMode === 'ai' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
-                boxShadow: searchMode === 'ai' ? 'var(--shadow-sm)' : 'none'
-              }}
+              className={`py-1.5 px-4 border-none rounded-[calc(var(--radius)-2px)] cursor-pointer text-[0.8125rem] font-semibold flex items-center gap-1 transition-all ${
+                searchMode === 'ai' ? 'bg-card text-foreground shadow-sm' : 'bg-transparent text-muted-foreground'
+              }`}
             >
-              <Sparkles size={14} style={{ color: 'hsl(var(--primary))' }} />
+              <Sparkles size={14} className="text-primary" />
               AI Chat Assistant
             </button>
           </div>
@@ -226,34 +207,25 @@ const Search = () => {
         {searchMode === 'standard' ? (
           <>
             {/* Standard Search Controls */}
-            <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem' }}>
-                <div style={{ flex: 1, position: 'relative' }}>
+            <div className="glass-panel p-6 flex flex-col gap-4">
+              <form onSubmit={handleSubmit} className="flex gap-3">
+                <div className="flex-1 relative">
                   <input
                     type="text"
                     placeholder="Search matching title, URL description, tags or notes..."
-                    style={{
-                      width: '100%',
-                      padding: '0.625rem 1rem 0.625rem 2.25rem',
-                      borderRadius: 'var(--radius)',
-                      border: '1px solid hsl(var(--border))',
-                      backgroundColor: 'transparent',
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '0.875rem',
-                      outline: 'none'
-                    }}
+                    className="w-full py-2.5 pl-9 pr-4 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
-                  <SearchIcon size={16} style={{ position: 'absolute', left: '10px', top: '12px', color: 'hsl(var(--muted-foreground))' }} />
+                  <SearchIcon size={16} className="absolute left-2.5 top-[13px] text-muted-foreground" />
                 </div>
                 <Button type="submit">Search</Button>
               </form>
 
               {/* Quick Filters */}
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div className="flex gap-3 flex-wrap">
                 <select
-                  style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+                  className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                 >
@@ -264,7 +236,7 @@ const Search = () => {
                 </select>
 
                 <select
-                  style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+                  className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
                   value={isFavorite}
                   onChange={(e) => setIsFavorite(e.target.value)}
                 >
@@ -274,7 +246,7 @@ const Search = () => {
                 </select>
 
                 <select
-                  style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none' }}
+                  className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none focus:border-primary"
                   value={isRead}
                   onChange={(e) => setIsRead(e.target.value)}
                 >
@@ -284,7 +256,7 @@ const Search = () => {
                 </select>
 
                 <select
-                  style={{ padding: '0.375rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: '0.8125rem', outline: 'none', marginLeft: 'auto' }}
+                  className="py-1.5 px-3 rounded border border-border bg-card text-foreground text-[0.8125rem] outline-none sm:ml-auto focus:border-primary"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                 >
@@ -298,44 +270,44 @@ const Search = () => {
 
             {/* Results Grid */}
             {loading ? (
-              <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
+              <div className="flex justify-center p-16">
                 <Spinner />
               </div>
             ) : results.length === 0 ? (
-              <div className="glass-panel" style={{ padding: '4rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
+              <div className="glass-panel p-16 text-center text-muted-foreground">
                 No matching resources found in your bookmarks.
               </div>
             ) : (
               <div className="grid-cards">
                 {results.map((b) => (
-                  <div key={b._id} className="glass-panel hover-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem' }}>
+                  <div key={b._id} className="glass-panel hover-card p-5 flex flex-col justify-between gap-4">
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2 overflow-hidden">
                           <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                          <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
+                          <h4 className="text-sm font-bold truncate">{b.title}</h4>
                         </div>
                         {b.isFavorite && <Star size={16} fill="hsl(38 92% 50%)" color="hsl(38 92% 50%)" />}
                       </div>
 
-                      <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all', marginBottom: '0.5rem' }}>{b.url}</p>
+                      <p className="text-xs text-muted-foreground break-all mb-2">{b.url}</p>
                       
                       {b.summary && (
-                        <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--primary))', fontWeight: 500, fontStyle: 'italic', marginBottom: '0.5rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        <p className="text-[0.8125rem] text-primary font-medium italic mb-2 line-clamp-2">
                           ✨ AI Summary: {b.summary}
                         </p>
                       )}
 
-                      <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.4em' }}>
+                      <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2.4em]">
                         {b.description || 'No description.'}
                       </p>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid hsl(var(--border))', paddingTop: '0.75rem', marginTop: 'auto' }}>
-                      <span style={{ fontSize: '10px', backgroundColor: 'hsl(var(--secondary))', padding: '0.125rem 0.5rem', borderRadius: '4px', fontWeight: 600 }}>
+                    <div className="flex justify-between items-center border-t border-border pt-3 mt-auto">
+                      <span className="text-[10px] bg-secondary py-0.5 px-2 rounded font-semibold">
                         {b.category?.name || 'Other'}
                       </span>
-                      <button onClick={() => handleOpenBookmark(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--primary))', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                      <button onClick={() => handleOpenBookmark(b)} className="bg-transparent border-none cursor-pointer text-primary flex items-center gap-1 text-xs font-semibold hover:underline">
                         Open Link
                         <ExternalLink size={12} />
                       </button>
@@ -347,50 +319,28 @@ const Search = () => {
           </>
         ) : (
           /* AI Q&A Chat Mode */
-          <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '480px' }}>
+          <div className="glass-panel p-6 flex flex-col gap-4 min-h-[480px]">
             
             {/* Chat Messages */}
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1rem',
-              height: '380px',
-              overflowY: 'auto',
-              padding: '1rem',
-              borderRadius: 'var(--radius)',
-              backgroundColor: 'hsl(var(--card) / 0.15)',
-              border: '1px solid hsl(var(--border))'
-            }}>
+            <div className="flex flex-col gap-4 h-[380px] overflow-y-auto p-4 rounded bg-card/15 border border-border">
               {chatMessages.map((msg, idx) => {
                 const isAssistant = msg.role === 'assistant';
                 return (
                   <div
                     key={idx}
-                    style={{
-                      display: 'flex',
-                      gap: '0.5rem',
-                      alignSelf: isAssistant ? 'flex-start' : 'flex-end',
-                      maxWidth: '85%',
-                      alignItems: 'flex-start'
-                    }}
+                    className={`flex gap-2 max-w-[85%] items-start ${isAssistant ? 'self-start' : 'self-end'}`}
                   >
                     {isAssistant && (
-                      <div style={{ padding: '0.375rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', flexShrink: 0 }}>
+                      <div className="p-1.5 rounded-full bg-primary/10 text-primary shrink-0">
                         <Bot size={14} />
                       </div>
                     )}
                     <div
-                      style={{
-                        padding: '0.75rem 1rem',
-                        borderRadius: isAssistant ? '0 12px 12px 12px' : '12px 0 12px 12px',
-                        backgroundColor: isAssistant ? 'hsl(var(--secondary) / 0.4)' : 'hsl(var(--primary))',
-                        color: isAssistant ? 'hsl(var(--foreground))' : 'white',
-                        fontSize: '0.875rem',
-                        lineHeight: '1.5',
-                        border: isAssistant ? '1px solid hsl(var(--border))' : 'none',
-                        wordBreak: 'break-word',
-                        whiteSpace: 'pre-wrap'
-                      }}
+                      className={`py-3 px-4 text-sm leading-relaxed break-words whitespace-pre-wrap ${
+                        isAssistant
+                          ? 'rounded-tr-xl rounded-br-xl rounded-bl-xl bg-secondary/40 text-foreground border border-border'
+                          : 'rounded-tl-xl rounded-br-xl rounded-bl-xl bg-primary text-white'
+                      }`}
                     >
                       {isAssistant ? renderMessageContent(msg.content) : msg.content}
                     </div>
@@ -398,12 +348,12 @@ const Search = () => {
                 );
               })}
               {chatLoading && (
-                <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-start', alignItems: 'center' }}>
-                  <div style={{ padding: '0.375rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                <div className="flex gap-2 self-start items-center">
+                  <div className="p-1.5 rounded-full bg-primary/10 text-primary">
                     <Bot size={14} />
                   </div>
-                  <div style={{ display: 'flex', gap: '0.25rem', padding: '0.5rem 0.75rem', borderRadius: '0 12px 12px 12px', backgroundColor: 'hsl(var(--secondary) / 0.4)', border: '1px solid hsl(var(--border))' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))' }}>Gemini is thinking...</span>
+                  <div className="flex gap-1 py-2 px-3 rounded-tr-xl rounded-br-xl rounded-bl-xl bg-secondary/40 border border-border">
+                    <span className="text-xs text-muted-foreground">Gemini is thinking...</span>
                   </div>
                 </div>
               )}
@@ -411,26 +361,14 @@ const Search = () => {
             </div>
 
             {/* Quick Suggestion Pills */}
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>Suggested Questions:</span>
+            <div className="flex gap-2 flex-wrap items-center">
+              <span className="text-xs text-muted-foreground font-semibold">Suggested Questions:</span>
               {suggestionPills.map((pill, idx) => (
                 <button
                   key={idx}
                   onClick={(e) => handleSendChatMessage(e, pill)}
                   disabled={chatLoading}
-                  style={{
-                    padding: '0.25rem 0.75rem',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '50px',
-                    fontSize: '0.75rem',
-                    backgroundColor: 'hsl(var(--secondary) / 0.3)',
-                    color: 'hsl(var(--foreground))',
-                    cursor: 'pointer',
-                    outline: 'none',
-                    transition: 'all 0.2s'
-                  }}
-                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
-                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary) / 0.3)'}
+                  className="py-1 px-3 border border-border rounded-full text-xs bg-secondary/30 text-foreground cursor-pointer outline-none transition-colors hover:bg-secondary disabled:opacity-50"
                 >
                   {pill}
                 </button>
@@ -438,20 +376,11 @@ const Search = () => {
             </div>
 
             {/* Chat Input form */}
-            <form onSubmit={handleSendChatMessage} style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+            <form onSubmit={handleSendChatMessage} className="flex gap-2 mt-2">
               <input
                 type="text"
                 placeholder="Ask about your bookmarks (e.g. Find design libraries, list starred items)..."
-                style={{
-                  flex: 1,
-                  padding: '0.625rem 1rem',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid hsl(var(--border))',
-                  backgroundColor: 'transparent',
-                  color: 'hsl(var(--foreground))',
-                  fontSize: '0.875rem',
-                  outline: 'none'
-                }}
+                className="flex-1 py-2.5 px-4 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={chatPrompt}
                 onChange={(e) => setChatPrompt(e.target.value)}
                 disabled={chatLoading}

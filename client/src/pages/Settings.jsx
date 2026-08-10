@@ -45,53 +45,35 @@ const Settings = () => {
 
   return (
     <MainLayout>
-      <div className="page-container" style={{ maxWidth: '800px', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      <div className="page-container max-w-[800px] flex flex-col gap-8">
         
         {/* Theme Settings */}
-        <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="glass-panel p-6">
+          <h3 className="text-base font-bold mb-4 flex items-center gap-2">
             Theme Preferences
           </h3>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+          <div className="grid grid-cols-3 gap-4">
             {/* Light */}
             <div
               onClick={() => setTheme('light')}
-              style={{
-                padding: '1rem',
-                borderRadius: 'var(--radius)',
-                border: `2px solid ${theme === 'light' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                cursor: 'pointer',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.25rem',
-                backgroundColor: theme === 'light' ? 'hsl(var(--primary) / 0.05)' : 'transparent'
-              }}
+              className={`p-4 rounded border-2 cursor-pointer text-center flex flex-col items-center gap-1 transition-colors ${
+                theme === 'light' ? 'border-primary bg-primary/5' : 'border-border bg-transparent'
+              }`}
             >
               <Sun size={20} />
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Light</span>
+              <span className="text-[0.8125rem] font-semibold">Light</span>
             </div>
 
             {/* Dark */}
             <div
               onClick={() => setTheme('dark')}
-              style={{
-                padding: '1rem',
-                borderRadius: 'var(--radius)',
-                border: `2px solid ${theme === 'dark' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                cursor: 'pointer',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.25rem',
-                backgroundColor: theme === 'dark' ? 'hsl(var(--primary) / 0.05)' : 'transparent'
-              }}
+              className={`p-4 rounded border-2 cursor-pointer text-center flex flex-col items-center gap-1 transition-colors ${
+                theme === 'dark' ? 'border-primary bg-primary/5' : 'border-border bg-transparent'
+              }`}
             >
               <Moon size={20} />
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Dark</span>
+              <span className="text-[0.8125rem] font-semibold">Dark</span>
             </div>
 
             {/* System */}
@@ -100,48 +82,38 @@ const Settings = () => {
                 const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                 setTheme(system);
               }}
-              style={{
-                padding: '1rem',
-                borderRadius: 'var(--radius)',
-                border: '2px solid hsl(var(--border))',
-                cursor: 'pointer',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.25rem'
-              }}
+              className="p-4 rounded border-2 border-border cursor-pointer text-center flex flex-col items-center gap-1 bg-transparent hover:border-primary transition-colors"
             >
               <Monitor size={20} />
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>System</span>
+              <span className="text-[0.8125rem] font-semibold">System</span>
             </div>
           </div>
         </div>
 
         {/* Profile Settings */}
-        <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="glass-panel p-6">
+          <h3 className="text-base font-bold mb-4 flex items-center gap-2">
             <User size={18} />
             Profile Details
           </h3>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Username</span>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted-foreground">Username</span>
               <input
                 type="text"
                 disabled
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem', cursor: 'not-allowed' }}
+                className="py-2 px-3 rounded border border-border bg-secondary text-muted-foreground text-sm cursor-not-allowed"
                 value={username}
               />
             </div>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Email Address</span>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted-foreground">Email Address</span>
               <input
                 type="text"
                 disabled
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--muted-foreground))', fontSize: '0.875rem', cursor: 'not-allowed' }}
+                className="py-2 px-3 rounded border border-border bg-secondary text-muted-foreground text-sm cursor-not-allowed"
                 value={email}
               />
             </div>
@@ -149,30 +121,30 @@ const Settings = () => {
         </div>
 
         {/* Security Password Change */}
-        <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="glass-panel p-6">
+          <h3 className="text-base font-bold mb-4 flex items-center gap-2">
             <ShieldAlert size={18} />
             Security & Password
           </h3>
           
-          <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>Current Password</span>
+          <form onSubmit={handleChangePassword} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted-foreground">Current Password</span>
               <input
                 type="password"
                 placeholder="••••••••"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'hsl(var(--muted-foreground))' }}>New Password</span>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted-foreground">New Password</span>
               <input
                 type="password"
                 placeholder="••••••••"
-                style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius)', border: '1px solid hsl(var(--border))', backgroundColor: 'transparent', color: 'hsl(var(--foreground))', fontSize: '0.875rem', outline: 'none' }}
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />

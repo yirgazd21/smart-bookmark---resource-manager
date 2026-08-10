@@ -58,11 +58,11 @@ const Favorites = () => {
     <MainLayout>
       <div className="page-container">
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
+          <div className="flex justify-center p-16">
             <Spinner />
           </div>
         ) : bookmarks.length === 0 ? (
-          <div className="glass-panel" style={{ padding: '4rem', textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
+          <div className="glass-panel p-16 text-center text-muted-foreground">
             You haven't favorited any bookmarks yet. Click the star icon on any bookmark to add it here.
           </div>
         ) : (
@@ -70,57 +70,39 @@ const Favorites = () => {
             {bookmarks.map((b) => (
               <div
                 key={b._id}
-                className="glass-panel hover-card"
-                style={{
-                  padding: '1.25rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                  minHeight: '180px'
-                }}
+                className="glass-panel hover-card p-5 flex flex-col justify-between gap-4 min-h-[180px]"
               >
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 overflow-hidden">
                       <LogoAvatar logo={b.favicon} title={b.title} size={16} />
-                      <h4 style={{ fontSize: '0.875rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{b.title}</h4>
+                      <h4 className="text-sm font-bold truncate">{b.title}</h4>
                     </div>
                     <button
                       onClick={() => handleRemoveFavorite(b)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(38 92% 50%)', padding: '0.25rem' }}
+                      className="bg-transparent border-none cursor-pointer text-amber-500 p-1"
                     >
                       <Star size={18} fill="currentColor" />
                     </button>
                   </div>
 
-                  <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', wordBreak: 'break-all', marginBottom: '0.5rem' }}>
+                  <p className="text-xs text-muted-foreground break-all mb-2">
                     {b.url}
                   </p>
 
-                  <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.4em' }}>
+                  <p className="text-[0.8125rem] text-muted-foreground line-clamp-2 min-h-[2.4em]">
                     {b.description || 'No description added.'}
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid hsl(var(--border))', paddingTop: '0.75rem', marginTop: 'auto' }}>
-                  <span style={{ fontSize: '10px', backgroundColor: 'hsl(var(--secondary))', padding: '0.125rem 0.5rem', borderRadius: '4px', fontWeight: 600 }}>
+                <div className="flex justify-between items-center border-t border-border pt-3 mt-auto">
+                  <span className="text-[10px] bg-secondary py-0.5 px-2 rounded font-semibold">
                     {b.category?.name || 'Other'}
                   </span>
                   
                   <button
                     onClick={() => handleOpenBookmark(b)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      color: 'hsl(var(--primary))',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem',
-                      fontSize: '0.75rem',
-                      fontWeight: 600
-                    }}
+                    className="bg-transparent border-none cursor-pointer text-primary inline-flex items-center gap-1 text-xs font-semibold hover:underline"
                   >
                     Open Link
                     <ExternalLink size={12} />
