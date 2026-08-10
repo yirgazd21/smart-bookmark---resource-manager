@@ -22,7 +22,9 @@ import {
   Menu,
   X,
   Sparkles,
-  ChevronDown
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 const MainLayout = ({ children }) => {
@@ -37,6 +39,7 @@ const MainLayout = ({ children }) => {
   const [showNotificationList, setShowNotificationList] = useState(false);
   const [categories, setCategories] = useState([]);
   const [expandedCategory, setExpandedCategory] = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Fetch recent notifications
   const fetchNotifications = async () => {
@@ -135,13 +138,38 @@ const MainLayout = ({ children }) => {
   }
 
   const unreadNotifications = notifications.filter((n) => !n.isRead);
+  const currentSidebarWidth = sidebarCollapsed ? '72px' : '260px';
 
   return (
-    <div className="app-container">
+    <div className="app-container" style={{ '--sidebar-dynamic-width': currentSidebarWidth }}>
       {/* Sidebar Panel */}
       <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-        <div style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid hsl(var(--border))' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+        <div style={{
+          padding: '1.5rem 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+          borderBottom: '1px solid hsl(var(--border))',
+          height: 'var(--navbar-height)'
+        }}>
+          {sidebarCollapsed ? (
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              backgroundColor: 'hsl(var(--primary))',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '1.125rem'
+            }}>
+              SB
+            </div>
+          ) : (
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--primary))', letterSpacing: '-0.5px' }}>SmartBookmark</h2>
+          )}
           <button
             style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--foreground))' }}
             className="mobile-close-btn"
@@ -151,7 +179,7 @@ const MainLayout = ({ children }) => {
           </button>
         </div>
         
-        <nav style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, overflowY: 'auto' }}>
+        <nav style={{ padding: '1rem 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, overflowY: 'auto' }}>
           {navLinks.map((link) => {
             const LinkIcon = link.icon;
             const isActive = location.pathname === link.path || (link.path !== '/dashboard' && location.pathname.startsWith(link.path));
@@ -159,12 +187,14 @@ const MainLayout = ({ children }) => {
               <Link
                 key={link.name}
                 to={link.path}
+                title={sidebarCollapsed ? link.name : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.75rem 1rem',
+                  justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                  gap: sidebarCollapsed ? '0' : '0.75rem',
+                  padding: '0.75rem',
                   borderRadius: 'var(--radius)',
                   fontSize: '0.875rem',
                   fontWeight: isActive ? 600 : 500,
@@ -185,8 +215,8 @@ const MainLayout = ({ children }) => {
                   }
                 }}
               >
-                <LinkIcon size={18} />
-                {link.name}
+                <LinkIcon size={18} style={{ flexShrink: 0 }} />
+                {!sidebarCollapsed && <span>{link.name}</span>}
               </Link>
             );
           })}
@@ -194,9 +224,13 @@ const MainLayout = ({ children }) => {
           {/* Dynamic Categories Section */}
           {categories.length > 0 && (
             <>
-              <div style={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', padding: '1.25rem 1rem 0.5rem 1rem', borderTop: '1px solid hsl(var(--border) / 0.5)', marginTop: '0.5rem' }}>
-                Explore Topics
-              </div>
+              {!sidebarCollapsed ? (
+                <div style={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', padding: '1.25rem 1rem 0.5rem 1rem', borderTop: '1px solid hsl(var(--border) / 0.5)', marginTop: '0.5rem' }}>
+                  Explore Topics
+                </div>
+              ) : (
+                <div style={{ borderTop: '1px solid hsl(var(--border) / 0.5)', marginTop: '0.5rem', paddingTop: '0.5rem' }} />
+              )}
               
               {categories.filter(c => c.slug !== 'other').map((cat) => {
                 const hasSub = cat.subcategories && cat.subcategories.length > 0;
@@ -206,13 +240,21 @@ const MainLayout = ({ children }) => {
                   return (
                     <div key={cat._id} style={{ display: 'flex', flexDirection: 'column' }}>
                       <button
-                        onClick={() => toggleCategoryExpand(cat.slug)}
+                        onClick={() => {
+                          if (sidebarCollapsed) {
+                            setSidebarCollapsed(false);
+                            setExpandedCategory(cat.slug);
+                          } else {
+                            toggleCategoryExpand(cat.slug);
+                          }
+                        }}
+                        title={sidebarCollapsed ? cat.name : undefined}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'space-between',
+                          justifyContent: sidebarCollapsed ? 'center' : 'space-between',
                           width: '100%',
-                          padding: '0.625rem 1rem',
+                          padding: '0.625rem 0.75rem',
                           borderRadius: 'var(--radius)',
                           fontSize: '0.8125rem',
                           fontWeight: 500,
@@ -232,14 +274,14 @@ const MainLayout = ({ children }) => {
                           e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
                         }}
                       >
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <Sparkles size={14} style={{ color: 'hsl(var(--primary))' }} />
-                          {cat.name}
+                        <span style={{ display: 'flex', alignItems: 'center', gap: sidebarCollapsed ? '0' : '0.5rem' }}>
+                          <Sparkles size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                          {!sidebarCollapsed && cat.name}
                         </span>
-                        <ChevronDown size={12} style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                        {!sidebarCollapsed && <ChevronDown size={12} style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
                       </button>
 
-                      {isExpanded && (
+                      {isExpanded && !sidebarCollapsed && (
                         <div style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem', marginBottom: '0.5rem', borderLeft: '1px solid hsl(var(--border))', marginLeft: '1.25rem' }}>
                           <Link to={`/explore?category=${cat.slug}`} style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>All {cat.name}</Link>
                           
@@ -263,11 +305,13 @@ const MainLayout = ({ children }) => {
                     <Link
                       key={cat._id}
                       to={`/explore?category=${cat.slug}`}
+                      title={sidebarCollapsed ? cat.name : undefined}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.5rem',
-                        padding: '0.625rem 1rem',
+                        justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                        gap: sidebarCollapsed ? '0' : '0.5rem',
+                        padding: '0.625rem 0.75rem',
                         borderRadius: 'var(--radius)',
                         fontSize: '0.8125rem',
                         fontWeight: 500,
@@ -283,8 +327,8 @@ const MainLayout = ({ children }) => {
                         e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
                       }}
                     >
-                      <Compass size={14} style={{ color: 'hsl(var(--primary))' }} />
-                      {cat.name}
+                      <Compass size={14} style={{ color: 'hsl(var(--primary))', flexShrink: 0 }} />
+                      {!sidebarCollapsed && cat.name}
                     </Link>
                   );
                 }
@@ -293,23 +337,53 @@ const MainLayout = ({ children }) => {
           )}
         </nav>
 
-        <div style={{ padding: '1rem', borderTop: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'hsl(var(--primary))', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.875rem' }}>
+        {/* Sidebar Compress / Expand Button */}
+        <div style={{ display: 'flex', justifyContent: 'center', borderTop: '1px solid hsl(var(--border) / 0.5)', padding: '0.5rem 0' }}>
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'hsl(var(--muted-foreground))',
+              padding: '0.375rem',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--secondary))'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+          >
+            {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          </button>
+        </div>
+
+        {/* User Info / Profile Section */}
+        <div style={{ padding: '0.75rem', borderTop: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.375rem', justifyContent: sidebarCollapsed ? 'center' : 'flex-start' }}>
+            <div
+              title={sidebarCollapsed ? user?.username : undefined}
+              style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'hsl(var(--primary))', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.875rem', flexShrink: 0 }}
+            >
               {user?.username ? user.username.substring(0, 2).toUpperCase() : 'US'}
             </div>
-            <div style={{ overflow: 'hidden' }}>
-              <p style={{ fontSize: '0.875rem', fontWeight: 600, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.username}</p>
-              <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.email}</p>
-            </div>
+            {!sidebarCollapsed && (
+              <div style={{ overflow: 'hidden' }}>
+                <p style={{ fontSize: '0.875rem', fontWeight: 600, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.username}</p>
+                <p style={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>{user?.email}</p>
+              </div>
+            )}
           </div>
           
           <button
             onClick={handleLogout}
+            title={sidebarCollapsed ? "Log Out" : undefined}
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.75rem',
+              justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+              gap: sidebarCollapsed ? '0' : '0.75rem',
               width: '100%',
               padding: '0.5rem 0.75rem',
               borderRadius: 'var(--radius)',
@@ -325,16 +399,16 @@ const MainLayout = ({ children }) => {
             onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.08)'}
             onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
           >
-            <LogOut size={16} />
-            Log Out
+            <LogOut size={16} style={{ flexShrink: 0 }} />
+            {!sidebarCollapsed && <span>Log Out</span>}
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="main-content">
-        {/* Header Bar */}
-        <header className="header-bar">
+        {/* Header Bar (Styled using .navbar for alignment and glassmorphism) */}
+        <header className="navbar">
           <button
             className="mobile-toggle-btn"
             style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'hsl(var(--foreground))' }}
