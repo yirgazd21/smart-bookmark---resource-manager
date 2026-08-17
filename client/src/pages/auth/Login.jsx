@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import Button from '../../components/common/Button';
@@ -9,6 +9,7 @@ const Login = () => {
   const { login, loginWithGoogle, user } = useAuth();
   const { addNotification } = useNotification();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,11 +23,8 @@ const Login = () => {
     try {
       const data = await loginWithGoogle(response.credential);
       addNotification('Logged in with Google successfully!', 'success');
-      if (data && data.user && data.user.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
-      }
+      const from = location.state?.from?.pathname || (data?.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Google Sign-in failed. Please try again.');
       addNotification('Google Sign-in failed', 'error');
@@ -37,13 +35,13 @@ const Login = () => {
 
   useEffect(() => {
     if (user) {
-      if (user.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
+      if (user.role === 'USER' && window.location.pathname === '/admin/login') {
+        return;
       }
+      const from = location.state?.from?.pathname || (user.role === 'ADMIN' ? '/admin' : '/dashboard');
+      navigate(from, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, location]);
 
   useEffect(() => {
     const initGoogle = () => {
@@ -85,11 +83,8 @@ const Login = () => {
     try {
       const data = await login(email, password);
       addNotification('Logged in successfully!', 'success');
-      if (data && data.user && data.user.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
-      }
+      const from = location.state?.from?.pathname || (data?.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
       addNotification('Login failed', 'error');
