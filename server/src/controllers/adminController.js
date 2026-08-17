@@ -88,7 +88,7 @@ const getUsers = async (req, res, next) => {
 // @access  Private/Admin
 const createPlatformResource = async (req, res, next) => {
   try {
-    const { title, url, description, category, tags, logo, thumbnail, status, featured } = req.body;
+    const { title, url, description, category, subcategory, pricing, tags, logo, thumbnail, status, featured } = req.body;
 
     if (!title || !url || !category) {
       const error = new Error('Please provide title, url, and category');
@@ -117,6 +117,8 @@ const createPlatformResource = async (req, res, next) => {
       url,
       description: description || '',
       category: foundCategory._id,
+      subcategory: subcategory || '',
+      pricing: pricing || 'unknown',
       tags: tags || [],
       logo: logo || '',
       thumbnail: thumbnail || '',
@@ -140,7 +142,7 @@ const createPlatformResource = async (req, res, next) => {
 // @access  Private/Admin
 const updatePlatformResource = async (req, res, next) => {
   try {
-    const { title, url, description, category, tags, logo, thumbnail, status, featured, published } = req.body;
+    const { title, url, description, category, subcategory, pricing, tags, logo, thumbnail, status, featured, published } = req.body;
 
     const resource = await PlatformResource.findById(req.params.id);
     if (!resource) {
@@ -159,6 +161,8 @@ const updatePlatformResource = async (req, res, next) => {
     if (featured !== undefined) resource.featured = featured;
     if (published !== undefined) resource.published = published;
     if (tags !== undefined) resource.tags = tags;
+    if (subcategory !== undefined) resource.subcategory = subcategory;
+    if (pricing !== undefined) resource.pricing = pricing;
 
     if (category !== undefined) {
       const foundCategory = await Category.findOne({

@@ -6,6 +6,7 @@ import { useNotification } from '../../context/NotificationContext';
 import Spinner from '../../components/common/Spinner';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
+import useDebounce from '../../hooks/useDebounce';
 import {
   Users,
   Bookmark,
@@ -15,7 +16,10 @@ import {
   Trash2,
   Edit,
   Globe,
-  Star
+  Star,
+  Search,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -35,11 +39,19 @@ const AdminDashboard = () => {
   const [resUrl, setResUrl] = useState('');
   const [resDescription, setResDescription] = useState('');
   const [resCategory, setResCategory] = useState('');
+  const [resSubcategory, setResSubcategory] = useState('');
+  const [resPricing, setResPricing] = useState('unknown');
   const [resLogo, setResLogo] = useState('');
   const [resThumbnail, setResThumbnail] = useState('');
   const [resStatus, setResStatus] = useState('ACTIVE');
   const [resFeatured, setResFeatured] = useState(false);
   const [submittingResource, setSubmittingResource] = useState(false);
+
+  // Resource Search and Pagination States
+  const [resSearch, setResSearch] = useState('');
+  const debouncedResSearch = useDebounce(resSearch, 300);
+  const [resPage, setResPage] = useState(1);
+  const [resTotalPages, setResTotalPages] = useState(1);
 
   // Category Management States
   const [categories, setCategories] = useState([]);
@@ -65,12 +77,18 @@ const AdminDashboard = () => {
     }
   };
 
-  const fetchResources = async () => {
+  const fetchResources = async (page = resPage, search = debouncedResSearch) => {
     try {
-      const res = await api.get('/api/resources?limit=100');
+      const params = new URLSearchParams({
+        page,
+        limit: 10,
+        search
+      });
+      const res = await api.get(`/api/resources?${params.toString()}`);
       if (res.ok) {
         const json = await res.json();
         setResources(json.data);
+        setResTotalPages(json.totalPages || 1);
       }
     } catch (e) {
       console.error(e);
@@ -115,6 +133,16 @@ const AdminDashboard = () => {
   useEffect(() => {
     loadAllData();
   }, []);
+
+  useEffect(() => {
+    setResPage(1);
+  }, [debouncedResSearch]);
+
+  useEffect(() => {
+    if (!loading) {
+      fetchResources(resPage, debouncedResSearch);
+    }
+  }, [resPage, debouncedResSearch, activeTab]);
 
   // Category CRUD Handlers
   const handleOpenCreateCategory = () => {
@@ -191,6 +219,8 @@ const AdminDashboard = () => {
     setResUrl('');
     setResDescription('');
     setResCategory(categories[0]?.slug || 'other');
+    setResSubcategory('');
+    setResPricing('unknown');
     setResLogo('');
     setResThumbnail('');
     setResStatus('ACTIVE');
@@ -204,6 +234,8 @@ const AdminDashboard = () => {
     setResUrl(res.url);
     setResDescription(res.description || '');
     setResCategory(res.category?.slug || 'other');
+    setResSubcategory(res.subcategory || '');
+    setResPricing(res.pricing || 'unknown');
     setResLogo(res.logo || '');
     setResThumbnail(res.thumbnail || '');
     setResStatus(res.status || 'ACTIVE');
@@ -221,6 +253,8 @@ const AdminDashboard = () => {
         url: resUrl,
         description: resDescription,
         category: resCategory,
+        subcategory: resSubcategory,
+        pricing: resPricing,
         logo: resLogo,
         thumbnail: resThumbnail,
         status: resStatus,
@@ -356,11 +390,25 @@ const AdminDashboard = () => {
         {/* Resources Management Section */}
         {activeTab === 'resources' && (
           <div className="glass-panel p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center flex-wrap gap-4 mb-6">
               <h3 className="text-base font-bold">Platform Resources ({resources.length})</h3>
-              <Button size="small" onClick={handleOpenCreateResource}>
-                <Plus size={16} /> Add Global Resource
-              </Button>
+              
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-64">
+                  <input
+                    type="text"
+                    placeholder="Search resources by title, url..."
+                    className="w-full py-1.5 pl-8 pr-3 rounded border border-border bg-transparent text-foreground text-xs outline-none focus:border-primary"
+                    value={resSearch}
+                    onChange={(e) => setResSearch(e.target.value)}
+                  />
+                  <Search size={14} className="absolute left-2.5 top-[9px] text-muted-foreground" />
+                </div>
+
+                <Button size="small" onClick={handleOpenCreateResource}>
+                  <Plus size={16} /> Add Global Resource
+                </Button>
+              </div>
             </div>
             
             <div className="overflow-x-auto border border-border rounded">
@@ -386,7 +434,13 @@ const AdminDashboard = () => {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{res.url}</td>
-                      <td className="py-3 px-4">{res.category?.name || 'Other'}</td>
+                      <td className="py-3 px-4">
+                        <div className="flex flex-col gap-0.5">
+                          <span>{res.category?.name || 'Other'}</span>
+                          {res.subcategory && <span className="text-[10px] text-muted-foreground font-medium capitalize">{res.subcategory.replace('-', ' ')}</span>}
+                          {res.pricing && res.pricing !== 'unknown' && <span className="text-[9px] uppercase tracking-wider font-bold text-primary">{res.pricing}</span>}
+                        </div>
+                      </td>
                       <td className="py-3 px-4 font-bold">{res.saveCount || 0}</td>
                       <td className="py-3 px-4">
                         <span className={`text-[10px] py-0.5 px-1.5 rounded font-bold ${
@@ -404,6 +458,31 @@ const AdminDashboard = () => {
                 </tbody>
               </table>
             </div>
+
+            {resTotalPages > 1 && (
+              <div className="flex justify-between items-center mt-4 pt-4 border-t border-border">
+                <span className="text-xs text-muted-foreground">
+                  Page <strong>{resPage}</strong> of <strong>{resTotalPages}</strong>
+                </span>
+                
+                <div className="flex gap-2">
+                  <button
+                    disabled={resPage === 1}
+                    onClick={() => setResPage(prev => Math.max(prev - 1, 1))}
+                    className="p-1.5 rounded border border-border bg-transparent text-foreground cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    disabled={resPage === resTotalPages}
+                    onClick={() => setResPage(prev => Math.min(prev + 1, resTotalPages))}
+                    className="p-1.5 rounded border border-border bg-transparent text-foreground cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -579,6 +658,33 @@ const AdminDashboard = () => {
                   <option value="ACTIVE">ACTIVE</option>
                   <option value="DRAFT">DRAFT</option>
                   <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Subcategory</label>
+                <input
+                  type="text"
+                  placeholder="e.g. coding-tool, courses"
+                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
+                  value={resSubcategory}
+                  onChange={(e) => setResSubcategory(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-muted-foreground">Pricing</label>
+                <select
+                  className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
+                  value={resPricing}
+                  onChange={(e) => setResPricing(e.target.value)}
+                >
+                  <option value="unknown">Unknown / Mixed</option>
+                  <option value="free">Free</option>
+                  <option value="freemium">Freemium</option>
+                  <option value="paid">Paid</option>
                 </select>
               </div>
             </div>
