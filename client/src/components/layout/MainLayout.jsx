@@ -158,13 +158,13 @@ const MainLayout = ({ children }) => {
       <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className={`py-6 px-4 flex items-center border-b border-border h-[var(--navbar-height)] ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
           {sidebarCollapsed ? (
-            <button
-              onClick={() => { setSidebarCollapsed(false); setTopicsFocused(true); }}
-              title="Expand Sidebar"
-              className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center font-extrabold text-base border-none cursor-pointer"
+            <Link
+              to="/dashboard"
+              title="SmartBookmark Home"
+              className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-secondary transition-all"
             >
-              SB
-            </button>
+              <img src="/logo.png" alt="SmartBookmark Logo" className="w-8 h-8 object-contain" />
+            </Link>
           ) : (
             <>
               {topicsFocused ? (
@@ -177,7 +177,13 @@ const MainLayout = ({ children }) => {
                   <span>Explore Topics</span>
                 </button>
               ) : (
-                <h2 className="text-xl font-extrabold text-primary tracking-tight">SmartBookmark</h2>
+                <Link
+                  to="/dashboard"
+                  className="flex items-center gap-2.5 text-primary no-underline group hover:opacity-90 transition-opacity"
+                >
+                  <img src="/logo.png" alt="SmartBookmark Logo" className="w-8 h-8 object-contain" />
+                  <span className="text-lg font-extrabold tracking-tight">SmartBookmark</span>
+                </Link>
               )}
               
               <button
