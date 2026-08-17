@@ -10,6 +10,7 @@ import Modal from '../components/common/Modal';
 import {
   Folder,
   FolderOpen,
+  FolderPlus,
   Share2,
   Trash2,
   Lock,

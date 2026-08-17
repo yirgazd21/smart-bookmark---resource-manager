@@ -139,7 +139,6 @@ const MainLayout = ({ children }) => {
     { name: 'My Bookmarks', path: '/bookmarks', icon: Bookmark },
     { name: 'Favorites', path: '/favorites', icon: Star },
     { name: 'Collections', path: '/collections', icon: FolderHeart },
-    { name: 'Search', path: '/search', icon: Search },
     { name: 'Import', path: '/import', icon: Upload },
     { name: 'Export', path: '/export', icon: Download },
     { name: 'Link Health', path: '/health', icon: HeartCrack },

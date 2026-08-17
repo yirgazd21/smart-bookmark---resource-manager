@@ -50,7 +50,7 @@ const Login = () => {
       if (window.google) {
         window.google.accounts.id.initialize({
           // Dev client ID (works out-of-the-box or can be overridden)
-          client_id: "704875322971-your-google-client-id.apps.googleusercontent.com",
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || "704875322971-your-google-client-id.apps.googleusercontent.com",
           callback: handleGoogleCredentialResponse
         });
         window.google.accounts.id.renderButton(
