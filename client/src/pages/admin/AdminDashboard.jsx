@@ -46,6 +46,7 @@ const AdminDashboard = () => {
   const [resStatus, setResStatus] = useState('ACTIVE');
   const [resFeatured, setResFeatured] = useState(false);
   const [submittingResource, setSubmittingResource] = useState(false);
+  const [resTags, setResTags] = useState('');
 
   // Resource Search and Pagination States
   const [resSearch, setResSearch] = useState('');
@@ -61,6 +62,7 @@ const AdminDashboard = () => {
   const [catDescription, setCatDescription] = useState('');
   const [catIcon, setCatIcon] = useState('Bookmark');
   const [submittingCategory, setSubmittingCategory] = useState(false);
+  const [catSubcategories, setCatSubcategories] = useState('');
 
   // Users List Cache
   const [usersList, setUsersList] = useState([]);
@@ -150,6 +152,7 @@ const AdminDashboard = () => {
     setCatName('');
     setCatDescription('');
     setCatIcon('Bookmark');
+    setCatSubcategories('');
     setCategoryModalOpen(true);
   };
 
@@ -158,6 +161,7 @@ const AdminDashboard = () => {
     setCatName(cat.name);
     setCatDescription(cat.description || '');
     setCatIcon(cat.icon || 'Bookmark');
+    setCatSubcategories(cat.subcategories ? cat.subcategories.join(', ') : '');
     setCategoryModalOpen(true);
   };
 
@@ -166,20 +170,19 @@ const AdminDashboard = () => {
     setSubmittingCategory(true);
     try {
       let res;
+      const payload = {
+        name: catName,
+        description: catDescription,
+        icon: catIcon,
+        subcategories: catSubcategories
+      };
+
       if (activeCat) {
         // Update
-        res = await api.patch(`/api/admin/categories/${activeCat._id}`, {
-          name: catName,
-          description: catDescription,
-          icon: catIcon
-        });
+        res = await api.patch(`/api/admin/categories/${activeCat._id}`, payload);
       } else {
         // Create
-        res = await api.post('/api/admin/categories', {
-          name: catName,
-          description: catDescription,
-          icon: catIcon
-        });
+        res = await api.post('/api/admin/categories', payload);
       }
 
       if (res.ok) {
@@ -221,6 +224,7 @@ const AdminDashboard = () => {
     setResCategory(categories[0]?.slug || 'other');
     setResSubcategory('');
     setResPricing('unknown');
+    setResTags('');
     setResLogo('');
     setResThumbnail('');
     setResStatus('ACTIVE');
@@ -236,6 +240,7 @@ const AdminDashboard = () => {
     setResCategory(res.category?.slug || 'other');
     setResSubcategory(res.subcategory || '');
     setResPricing(res.pricing || 'unknown');
+    setResTags(res.tags ? res.tags.map(t => typeof t === 'string' ? t : t.name).join(', ') : '');
     setResLogo(res.logo || '');
     setResThumbnail(res.thumbnail || '');
     setResStatus(res.status || 'ACTIVE');
@@ -255,6 +260,7 @@ const AdminDashboard = () => {
         category: resCategory,
         subcategory: resSubcategory,
         pricing: resPricing,
+        tags: resTags,
         logo: resLogo,
         thumbnail: resThumbnail,
         status: resStatus,
@@ -594,6 +600,16 @@ const AdminDashboard = () => {
                 onChange={(e) => setCatIcon(e.target.value)}
               />
             </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Subcategories (comma separated)</label>
+              <input
+                type="text"
+                placeholder="e.g. frontend, backend, framework"
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
+                value={catSubcategories}
+                onChange={(e) => setCatSubcategories(e.target.value)}
+              />
+            </div>
             <Button type="submit" isLoading={submittingCategory} style={{ marginTop: '0.5rem' }}>Save Category</Button>
           </form>
         </Modal>
@@ -640,7 +656,10 @@ const AdminDashboard = () => {
                 <select
                   className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary"
                   value={resCategory}
-                  onChange={(e) => setResCategory(e.target.value)}
+                  onChange={(e) => {
+                    setResCategory(e.target.value);
+                    setResSubcategory(''); // Reset subcategory when category changes
+                  }}
                 >
                   {categories.map((c) => (
                     <option key={c._id} value={c.slug}>{c.name}</option>
@@ -665,13 +684,33 @@ const AdminDashboard = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-semibold text-muted-foreground">Subcategory</label>
-                <input
-                  type="text"
-                  placeholder="e.g. coding-tool, courses"
-                  className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
-                  value={resSubcategory}
-                  onChange={(e) => setResSubcategory(e.target.value)}
-                />
+                {(() => {
+                  const currentResCatObj = categories.find(c => c.slug === resCategory);
+                  const resCatHasSub = currentResCatObj && currentResCatObj.subcategories && currentResCatObj.subcategories.length > 0;
+
+                  return resCatHasSub ? (
+                    <select
+                      className="py-2 px-3 rounded border border-border bg-card text-foreground text-sm outline-none focus:border-primary w-full"
+                      value={resSubcategory}
+                      onChange={(e) => setResSubcategory(e.target.value)}
+                    >
+                      <option value="">Select Subcategory (None)</option>
+                      {currentResCatObj.subcategories.map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder="e.g. general, tools (optional)"
+                      className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary w-full"
+                      value={resSubcategory}
+                      onChange={(e) => setResSubcategory(e.target.value)}
+                    />
+                  );
+                })()}
               </div>
 
               <div className="flex flex-col gap-1">
@@ -687,6 +726,17 @@ const AdminDashboard = () => {
                   <option value="paid">Paid</option>
                 </select>
               </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-muted-foreground">Tags (comma separated)</label>
+              <input
+                type="text"
+                placeholder="e.g. #ai, #coding, #private"
+                className="py-2 px-3 rounded border border-border bg-transparent text-foreground text-sm outline-none focus:border-primary"
+                value={resTags}
+                onChange={(e) => setResTags(e.target.value)}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">

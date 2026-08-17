@@ -4,6 +4,30 @@ const PlatformResource = require('../models/PlatformResource');
 const Category = require('../models/Category');
 const Collection = require('../models/Collection');
 const ActivityLog = require('../models/ActivityLog');
+const Tag = require('../models/Tag');
+
+// Helper to resolve tags
+const resolveTags = async (tagNames) => {
+  if (!tagNames) return [];
+  const namesArray = typeof tagNames === 'string'
+    ? tagNames.split(',').map(t => t.trim().replace(/^#/, ''))
+    : (Array.isArray(tagNames) ? tagNames : []);
+
+  const tagIds = [];
+  for (const name of namesArray) {
+    if (!name || typeof name !== 'string') continue;
+    const cleanName = name.trim();
+    const slug = cleanName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    if (!slug) continue;
+    
+    let tag = await Tag.findOne({ slug });
+    if (!tag) {
+      tag = await Tag.create({ name: cleanName, slug });
+    }
+    tagIds.push(tag._id);
+  }
+  return tagIds;
+};
 
 // Helper to generate slug
 const slugify = (text) => {
@@ -112,6 +136,8 @@ const createPlatformResource = async (req, res, next) => {
       return next(error);
     }
 
+    const resolvedTagIds = await resolveTags(tags);
+
     const resource = await PlatformResource.create({
       title,
       url,
@@ -119,7 +145,7 @@ const createPlatformResource = async (req, res, next) => {
       category: foundCategory._id,
       subcategory: subcategory || '',
       pricing: pricing || 'unknown',
-      tags: tags || [],
+      tags: resolvedTagIds,
       logo: logo || '',
       thumbnail: thumbnail || '',
       status: status || 'ACTIVE',
@@ -160,7 +186,10 @@ const updatePlatformResource = async (req, res, next) => {
     if (status !== undefined) resource.status = status;
     if (featured !== undefined) resource.featured = featured;
     if (published !== undefined) resource.published = published;
-    if (tags !== undefined) resource.tags = tags;
+    if (tags !== undefined) {
+      const resolvedTagIds = await resolveTags(tags);
+      resource.tags = resolvedTagIds;
+    }
     if (subcategory !== undefined) resource.subcategory = subcategory;
     if (pricing !== undefined) resource.pricing = pricing;
 
@@ -217,7 +246,7 @@ const deletePlatformResource = async (req, res, next) => {
 // @access  Private/Admin
 const createCategory = async (req, res, next) => {
   try {
-    const { name, description, icon } = req.body;
+    const { name, description, icon, subcategories } = req.body;
 
     if (!name) {
       const error = new Error('Category name is required');
@@ -235,11 +264,20 @@ const createCategory = async (req, res, next) => {
       return next(error);
     }
 
+    let subList = [];
+    if (subcategories) {
+      subList = typeof subcategories === 'string'
+        ? subcategories.split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))
+        : (Array.isArray(subcategories) ? subcategories : []);
+      subList = subList.filter(Boolean);
+    }
+
     const category = await Category.create({
       name,
       slug,
       description: description || '',
-      icon: icon || 'Bookmark'
+      icon: icon || 'Bookmark',
+      subcategories: subList
     });
 
     res.status(201).json({
@@ -257,7 +295,7 @@ const createCategory = async (req, res, next) => {
 // @access  Private/Admin
 const updateCategory = async (req, res, next) => {
   try {
-    const { name, description, icon } = req.body;
+    const { name, description, icon, subcategories } = req.body;
 
     const category = await Category.findById(req.params.id);
     if (!category) {
@@ -273,6 +311,12 @@ const updateCategory = async (req, res, next) => {
     }
     if (description !== undefined) category.description = description;
     if (icon !== undefined) category.icon = icon;
+    if (subcategories !== undefined) {
+      let subList = typeof subcategories === 'string'
+        ? subcategories.split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))
+        : (Array.isArray(subcategories) ? subcategories : []);
+      category.subcategories = subList.filter(Boolean);
+    }
 
     await category.save();
 
