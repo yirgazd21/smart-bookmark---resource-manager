@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
+import { useAuth } from '../context/AuthContext';
 import LogoAvatar from '../components/common/LogoAvatar';
 import useDebounce from '../hooks/useDebounce';
 import { api } from '../services/api';
@@ -12,6 +13,8 @@ import { Search, Globe, Bookmark, ExternalLink } from 'lucide-react';
 const Explore = () => {
   const { addNotification } = useNotification();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   
   const [resources, setResources] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -92,6 +95,11 @@ const Explore = () => {
   };
 
   const handleSaveResource = async (resource) => {
+    if (!user) {
+      addNotification('Please log in to save bookmarks to your library.', 'warning');
+      navigate('/login');
+      return;
+    }
     setSavingId(resource._id);
     try {
       const res = await api.post(`/api/resources/${resource._id}/save`);

@@ -133,7 +133,7 @@ const MainLayout = ({ children }) => {
     return `${basePath}?category=${categorySlug}&${paramType}=${paramValue}`;
   };
 
-  const navLinks = [
+  const allNavLinks = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Explore', path: '/explore', icon: Compass },
     { name: 'My Bookmarks', path: '/bookmarks', icon: Bookmark },
@@ -144,6 +144,10 @@ const MainLayout = ({ children }) => {
     { name: 'Link Health', path: '/health', icon: HeartCrack },
     { name: 'Settings', path: '/settings', icon: Settings }
   ];
+
+  const navLinks = user 
+    ? allNavLinks 
+    : [{ name: 'Explore', path: '/explore', icon: Compass }];
 
   if (user && user.role === 'ADMIN') {
     navLinks.push({ name: 'Admin Dashboard', path: '/admin', icon: ShieldCheck });
@@ -336,31 +340,46 @@ const MainLayout = ({ children }) => {
 
         {/* User Info / Profile Section */}
         <div className="p-3 border-t border-t-border flex flex-col gap-2">
-          <div className={`flex items-center gap-3 p-1.5 ${sidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
-            <div
-              title={sidebarCollapsed ? user?.username : undefined}
-              className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0"
-            >
-              {user?.username ? user.username.substring(0, 2).toUpperCase() : 'US'}
-            </div>
-            {!sidebarCollapsed && (
-              <div className="overflow-hidden">
-                <p className="text-sm font-semibold truncate">{user?.username}</p>
-                <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+          {user ? (
+            <>
+              <div className={`flex items-center gap-3 p-1.5 ${sidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
+                <div
+                  title={sidebarCollapsed ? user?.username : undefined}
+                  className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0"
+                >
+                  {user?.username ? user.username.substring(0, 2).toUpperCase() : 'US'}
+                </div>
+                {!sidebarCollapsed && (
+                  <div className="overflow-hidden">
+                    <p className="text-sm font-semibold truncate">{user?.username}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-          
-          <button
-            onClick={handleLogout}
-            title={sidebarCollapsed ? "Log Out" : undefined}
-            className={`flex items-center py-2 px-3 rounded text-sm font-medium bg-transparent text-destructive border-none cursor-pointer transition-colors text-left hover:bg-destructive/8 ${
-              sidebarCollapsed ? 'justify-center gap-0' : 'justify-start gap-3'
-            }`}
-          >
-            <LogOut size={16} className="shrink-0" />
-            {!sidebarCollapsed && <span>Log Out</span>}
-          </button>
+              
+              <button
+                onClick={handleLogout}
+                title={sidebarCollapsed ? "Log Out" : undefined}
+                className={`flex items-center py-2 px-3 rounded text-sm font-medium bg-transparent text-destructive border-none cursor-pointer transition-colors text-left hover:bg-destructive/8 ${
+                  sidebarCollapsed ? 'justify-center gap-0' : 'justify-start gap-3'
+                }`}
+              >
+                <LogOut size={16} className="shrink-0" />
+                {!sidebarCollapsed && <span>Log Out</span>}
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              title={sidebarCollapsed ? "Log In" : undefined}
+              className={`flex items-center py-2 px-3 rounded text-sm font-bold bg-primary text-primary-foreground border-none cursor-pointer transition-colors text-center hover:bg-primary/90 ${
+                sidebarCollapsed ? 'justify-center gap-0' : 'justify-center gap-2'
+              }`}
+            >
+              {!sidebarCollapsed && <span>Log In / Sign Up</span>}
+              {sidebarCollapsed && <span className="font-bold">In</span>}
+            </Link>
+          )}
         </div>
       </aside>
 

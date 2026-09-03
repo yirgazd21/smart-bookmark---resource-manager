@@ -24,6 +24,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       {/* Public Pages */}
+      <Route path="/" element={<Navigate to="/explore" replace />} />
+      <Route path="/explore" element={<Explore />} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -34,7 +36,6 @@ const AppRoutes = () => {
       {/* Authenticated Pages */}
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/explore" element={<Explore />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/collections" element={<Collections />} />
