@@ -23,6 +23,9 @@ const healthRoutes = require('./routes/healthRoutes');
 
 const app = express();
 
+// Trust proxy (required for rate limiting behind a reverse proxy like Render/Vercel)
+app.set('trust proxy', 1);
+
 // Security HTTP headers
 app.use(helmet());
 
