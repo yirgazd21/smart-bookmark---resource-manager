@@ -113,7 +113,8 @@ const getResources = async (req, res, next) => {
       const allResources = await PlatformResource.find(query)
         .populate('category', 'name slug icon')
         .populate('tags', 'name slug')
-        .sort(sortOptions);
+        .sort(sortOptions)
+        .lean();
 
       // 2. Group by category slug or ID
       const groups = {};
@@ -152,7 +153,8 @@ const getResources = async (req, res, next) => {
         .populate('tags', 'name slug')
         .sort(sortOptions)
         .skip(skip)
-        .limit(Number(limit));
+        .limit(Number(limit))
+        .lean();
     }
 
     res.status(200).json({
@@ -178,7 +180,8 @@ const getResourceById = async (req, res, next) => {
       status: 'ACTIVE'
     })
       .populate('category', 'name slug icon')
-      .populate('tags', 'name slug');
+      .populate('tags', 'name slug')
+      .lean();
 
     if (!resource) {
       const error = new Error('Platform resource not found');

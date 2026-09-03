@@ -23,25 +23,29 @@ const getDashboardStats = async (req, res, next) => {
       .populate('category', 'name slug icon')
       .populate('tags', 'name slug')
       .sort({ createdAt: -1 })
-      .limit(5);
+      .limit(5)
+      .lean();
 
     // 3. Recently visited bookmarks (last 5)
     const recentlyVisited = await Bookmark.find({ userId, lastVisitedAt: { $ne: null } })
       .populate('category', 'name slug icon')
       .sort({ lastVisitedAt: -1 })
-      .limit(5);
+      .limit(5)
+      .lean();
 
     // 4. Most visited bookmarks (last 5)
     const mostVisited = await Bookmark.find({ userId, visitCount: { $gt: 0 } })
       .populate('category', 'name slug icon')
       .sort({ visitCount: -1 })
-      .limit(5);
+      .limit(5)
+      .lean();
 
     // 5. Popular platform resources (top 5)
     const popularResources = await PlatformResource.find({ published: true, status: 'ACTIVE' })
       .populate('category', 'name slug icon')
       .sort({ saveCount: -1 })
-      .limit(5);
+      .limit(5)
+      .lean();
 
     // 6. Suggested resources (personal recommendations based on preferences & high visit counts)
     const userBookmarkedUrls = await Bookmark.find({ userId }).distinct('url');
@@ -74,7 +78,8 @@ const getDashboardStats = async (req, res, next) => {
       })
         .populate('category', 'name slug icon')
         .sort({ saveCount: -1 })
-        .limit(5);
+        .limit(5)
+        .lean();
     }
 
     // Fallback: fill up to 5 recommendations with globally popular resources if needed
@@ -88,7 +93,8 @@ const getDashboardStats = async (req, res, next) => {
       })
         .populate('category', 'name slug icon')
         .sort({ saveCount: -1 })
-        .limit(remainingCount);
+        .limit(remainingCount)
+        .lean();
 
       suggestedResources = [...suggestedResources, ...extraResources];
     }
@@ -106,7 +112,8 @@ const getDashboardStats = async (req, res, next) => {
     // 8. Recent user activities
     const recentActivities = await ActivityLog.find({ userId })
       .sort({ createdAt: -1 })
-      .limit(5);
+      .limit(5)
+      .lean();
 
     res.status(200).json({
       success: true,
